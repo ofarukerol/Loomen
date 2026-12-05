@@ -5877,3 +5877,113 @@ html[lang="ar"] .lo-hab-side__head { letter-spacing: 0; }
 .lo-sellink__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lo-sellink__folder { flex-shrink: 1; min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--fg3); }
 .lo-sellink__empty { padding: 14px 10px; font-size: 13px; color: var(--fg3); }
+
+/* — Açık Kitaplık (LOM-103): Rafım / Keşfet, kitap sayfası, toplu indirme, indirme şeridi — */
+.lo-lib-tabs .lo-hab-tab > svg { flex-shrink: 0; }
+.lo-disc { display: flex; flex-direction: column; min-width: 0; }
+.lo-disc-intro { padding-top: 48px; }
+.lo-disc-intro .lo-hab-warn { max-width: 480px; text-align: start; margin-bottom: 4px; }
+.lo-disc-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; }
+.lo-disc-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.lo-disc-search {
+  flex: 1 1 260px; min-width: 0; display: flex; align-items: center; gap: 8px; height: 38px; padding-inline: 12px 4px;
+  color: var(--fg3); background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-md);
+}
+.lo-disc-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.lo-disc-search input {
+  flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-size: 14px; color: var(--fg1);
+  background: none; border: 0; outline: none;
+}
+.lo-disc-search input::-webkit-search-cancel-button { display: none; }
+.lo-disc-note { margin-bottom: 12px; font-size: 12.5px; color: var(--fg3); }
+.lo-disc-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.lo-disc-filter { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; min-width: 0; max-width: 260px; }
+.lo-disc-filter__label { font-size: 11.5px; font-weight: 600; color: var(--fg3); }
+.lo-disc-filter select {
+  width: 100%; min-width: 0; height: 32px; padding-inline: 8px; font: inherit; font-size: 13px; color: var(--fg1);
+  background: var(--bg-sunken); border: 1px solid var(--line-soft); border-radius: var(--radius-sm); cursor: pointer;
+}
+.lo-disc-filter select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lo-disc-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.lo-disc-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding-inline: 10px 4px;
+  font-size: 12.5px; color: var(--accent); background: var(--accent-soft); border-radius: var(--radius-pill, 999px);
+}
+.lo-disc-chip button {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0;
+  color: inherit; background: none; border: 0; border-radius: 999px; cursor: pointer;
+}
+.lo-disc-chip button:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.lo-disc-meta { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--fg3); }
+.lo-disc-link { padding: 0; font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; }
+.lo-disc-link:hover { text-decoration: underline; }
+.lo-disc-card .lo-book__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lo-disc-card__badge {
+  position: absolute; inset-inline-start: 8px; top: 8px; padding: 2px 8px; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.04em; color: var(--bg-elev); background: var(--success); border-radius: 999px;
+}
+.lo-disc-pager { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; font-size: 13px; color: var(--fg2); }
+
+/* İndirilenlerin içinde */
+.lo-disc-texts { display: flex; flex-direction: column; gap: 6px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.lo-disc-texts__title { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--fg1); }
+.lo-disc-texts__title > svg { color: var(--accent); }
+.lo-disc-hit {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 12px; text-align: start; font: inherit;
+  background: var(--bg-elev); border: 1px solid var(--line-soft); border-radius: var(--radius-md); cursor: pointer;
+}
+.lo-disc-hit:hover { border-color: var(--line); background: var(--bg-sunken); }
+.lo-disc-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lo-disc-hit__where { font-size: 12px; font-weight: 600; color: var(--fg3); }
+.lo-disc-hit__text { font-size: 13.5px; line-height: 1.6; color: var(--fg1); overflow-wrap: anywhere; }
+.lo-disc-hit__text mark { color: inherit; background: var(--accent-soft); border-radius: 3px; padding-inline: 1px; }
+
+/* İndirme şeridi */
+.lo-disc-strip {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 10px 12px;
+  background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--sh1);
+}
+.lo-disc-strip > svg { flex-shrink: 0; color: var(--accent); }
+.lo-disc-strip.is-done > svg { color: var(--success); }
+.lo-disc-strip__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.lo-disc-strip__head { font-size: 13px; font-weight: 600; color: var(--fg1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lo-disc-strip__bar { height: 4px; overflow: hidden; background: var(--bg-sunken); border-radius: 999px; }
+.lo-disc-strip__bar > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width var(--dur-fast) linear; }
+.lo-disc-strip.is-done .lo-disc-strip__bar > span { background: var(--success); }
+.lo-disc-strip__sub { font-size: 12px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+.lo-disc-strip__failed { color: var(--danger); }
+.lo-disc-strip__actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* Kitap sayfası ve kitap bilgisi */
+.lo-disc-page {
+  position: relative; display: flex; gap: 22px; width: 720px; max-width: 100%; max-height: calc(100dvh - 48px); overflow-y: auto;
+  padding: 24px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--sh3);
+}
+.lo-disc-page__close { position: absolute; inset-inline-end: 10px; top: 10px; }
+.lo-disc-page__cover {
+  flex: 0 0 180px; align-self: flex-start; aspect-ratio: 2 / 3; overflow: hidden;
+  border: 1px solid var(--line-soft); border-radius: var(--radius-md); box-shadow: var(--sh2);
+}
+.lo-disc-page__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lo-disc-page__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-inline-end: 26px; }
+.lo-disc-page__eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg3); }
+.lo-disc-page__title { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.35; color: var(--fg1); overflow-wrap: anywhere; }
+.lo-disc-page__author { font-size: 14px; color: var(--fg2); }
+.lo-disc-page__actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+.lo-disc-page__note { margin: 8px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--fg2); }
+.lo-disc-info { width: 600px; }
+.lo-disc-fields { display: flex; flex-direction: column; margin: 8px 0 0; border-top: 1px solid var(--line-soft); }
+.lo-disc-fields__row { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; }
+.lo-disc-fields__row dt { flex: 0 0 120px; color: var(--fg3); }
+.lo-disc-fields__row dd { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: 4px; color: var(--fg1); overflow-wrap: anywhere; }
+.lo-disc-fields__url { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 11.5px; color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lo-disc-fields .lo-lib-iconbtn { width: 26px; height: 26px; }
+.lo-disc-plan .lo-hab-confirm__actions .lo-disc-btn { min-height: 38px; }
+@media (max-width: 640px) {
+  .lo-disc-page { flex-direction: column; padding: 20px; }
+  .lo-disc-page__cover { flex-basis: auto; width: 140px; }
+  .lo-disc-fields__row dt { flex-basis: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lo-disc-strip__bar > span { transition: none; }
+}

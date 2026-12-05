@@ -2,9 +2,10 @@
 module: kutuphane
 repos: [Loomen]
 status: aktif
-last_updated: 2026-11-08
+last_updated: 2026-12-05
 related_docs:
   - modules/mimari.md
+  - modules/kutuphane-acik-kitaplik.md
 ---
 
 # Loomen — Kütüphane (LOM-83)
@@ -231,6 +232,20 @@ kullanıcının notu (varsa)
 - Soru kitapla ilgiliyse raf özeti (ad, yazar, durum, sayfa, çizim sayısı; ~40 kitap / ~1500 karakter) sistem metnine
   girer; değilse tek satırlık ipucu. Not bloklarındaki gizli işaret satırları parçalara girmez.
 - Boş sohbette hızlı sorular: son okunan kitabın çizimlerini özetle, bir konuda çizimlerim (kutuya yazar), rafımda ne var.
+
+## Açık Kitaplık (LOM-103)
+- Kütüphane ekranında "Rafım / Keşfet" sekmeleri; Keşfet yalnız masaüstü uygulamasında ve Modüller ›
+  Kütüphane'deki "Açık Kitaplık" anahtarı açıkken (`openLibraryOn`, varsayılan açık) görünür. Açık
+  kitaplıktaki kitaplar ad/yazarla aranır, kategori/dil/dönem/kaynakla süzülür; tek kitap ya da bir
+  yazarın/kategorinin tamamı indirilir (önce kitap sayısı ve boyut söylenir, durdurulup sürdürülür).
+- Ağa yalnız kullanıcı düğmeye basınca, yalnız Rust komutlarıyla çıkılır; anahtar kapalıyken hiç çıkılmaz.
+  Uygulama yalnız Türkiye için onaylı kitap listesini kabul eder.
+- İnen kitap sıradan raf kitabıdır: dosya `loomen#library/<id>.pdf|epub`, kayıt ve not bu sayfadaki
+  gibi. Kayda isteğe bağlı `origin` (kaynak ve lisans) yazılır; ⋯ › "Kitap bilgisi" bunu çevrimdışı
+  gösterir, kapaksız kitapta ad/yazar/kategoriden üretilmiş kapak çıkar. Toplu inen kitabın notu ilk
+  çizimde ya da "Notu aç"ta oluşur. Arapça EPUB sağdan sola açılır (`isRtlEpub`).
+- Adres sabiti henüz boş ("henüz ayarlanmadı"), onay listesi kurgusal örnek. Ayrıntı:
+  [kutuphane-acik-kitaplik](kutuphane-acik-kitaplik.md).
 
 ## Kod
 - Saf çekirdek: `src/core/library/` (`types`, `codec`, `model`, `links`, `noteSync`, `store`, `kindle`, `lua`, `koreader`, `sqlite`, `kobo`, `share`, `photo`, `stats`).

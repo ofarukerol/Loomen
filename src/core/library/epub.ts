@@ -483,6 +483,17 @@ export function chapterTitle(s: EpubStructure, spine: number): string | undefine
   return best?.label;
 }
 
+/** Sağdan sola yazılan dillerin kodları (dc:language'ın ilk parçası). */
+export const RTL_LANGUAGE_RE = /^(ar|he|fa|ur|yi|ps|ckb)\b/i;
+
+/**
+ * Kitap sağdan sola mı okunur (LOM-103)? spine'daki page-progression-direction belirleyicidir;
+ * yazılmamışsa dil koduna bakılır (Arapça, İbranice, Farsça…). Yapı henüz yoksa soldan sağa.
+ */
+export function isRtlEpub(s: Pick<EpubStructure, "direction" | "language"> | null | undefined): boolean {
+  return s?.direction === "rtl" || (!s?.direction && RTL_LANGUAGE_RE.test(s?.language ?? ""));
+}
+
 /** Çizim yerindeki bölümü bul: önce yoldan (kitap aynıysa kesin), yoksa sıradan. */
 export function spineIndexOf(s: EpubStructure, href: string, spine: number): number {
   const byPath = s.spine.find((x) => x.path === href);

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, BookMarked, Camera, HardDriveDownload, Import, Loader2, Plus, Tablet } from "lucide-react";
+import { AlertTriangle, BookMarked, Camera, Compass, HardDriveDownload, Import, Library, Loader2, Plus, Tablet } from "lucide-react";
 import { SHELF_FILTERS, shelfBooks, shelfCounts, type Book } from "../../core/library";
 import { dayKey } from "../../core/habit";
 import { summarizeStats } from "../../core/library/stats";
 import { isTauri } from "../../core/vault";
 import { useAppStore } from "../../store/useAppStore";
+import { useOpenLibrary } from "../../store/openLibraryStore";
 import { HabitConfirm } from "../Habits/HabitConfirm";
 import { BookCard } from "./BookCard";
+import { DiscoverTab } from "./Discover/DiscoverTab";
 import { PhotoQuoteDialog } from "./PhotoQuoteDialog";
 
 /**
@@ -24,6 +26,8 @@ import { PhotoQuoteDialog } from "./PhotoQuoteDialog";
  * Fotoğraf (LOM-87): "Fotoğraftan al" basılı kitap sayfasının fotoğrafını yapay zekâ sağlayıcısına
  * okutur (PhotoQuoteDialog); seçilen metin raftaki kitaba ya da yeni basılı kitaba alıntı olur.
  * Okuma özeti (LOM-87): son 7 günde okuma varsa rafın üstünde "Son 7 gün N sayfa · süre" şeridi.
+ * Açık Kitaplık (LOM-103): "Rafım / Keşfet" sekmeleri. Keşfet yalnız masaüstü uygulamasında ve
+ * Açık Kitaplık açıkken görünür; sekme açılınca kendiliğinden ağa çıkılmaz (bkz. DiscoverTab).
  */
 export function LibraryScreen() {
   const { t } = useTranslation();
@@ -45,6 +49,10 @@ export function LibraryScreen() {
   const probeKobo = useAppStore((s) => s.libraryProbeKobo);
   const importKobo = useAppStore((s) => s.libraryImportKobo);
   const stats = useAppStore((s) => s.readingStats);
+  const openLibraryOn = useAppStore((s) => s.openLibraryOn);
+  const mobile = useAppStore((s) => s.platformMobile);
+  const tab = useOpenLibrary((s) => s.tab);
+  const setTab = useOpenLibrary((s) => s.setTab);
   const [confirm, setConfirm] = useState<Book | null>(null);
   const [photoOpen, setPhotoOpen] = useState(false);
 
@@ -71,6 +79,9 @@ export function LibraryScreen() {
   const counts = useMemo(() => shelfCounts(books), [books]);
   const shown = useMemo(() => shelfBooks(books, filter), [books, filter]);
   const app = isTauri();
+  // Keşfet: masaüstü uygulaması + Açık Kitaplık açık (mobil sonraki kart).
+  const discoverOn = app && !mobile && openLibraryOn;
+  const discovering = discoverOn && tab === "discover";
   const week = useMemo(() => summarizeStats(stats, books, dayKey(new Date())).week, [stats, books]);
   const weekMin = Math.round(week.seconds / 60);
   const weekTime =
@@ -118,7 +129,7 @@ export function LibraryScreen() {
       <div className="lo-lib__inner">
         <header className="lo-lib-head">
           <h1 className="lo-lib-head__title">{t("library.title")}</h1>
-          {books.length > 0 && (
+          {books.length > 0 && !discovering && (
             <div className="lo-lib-head__actions">
               {photoBtn}
               {kindleBtn}
@@ -129,7 +140,20 @@ export function LibraryScreen() {
           )}
         </header>
 
-        {kindlePath && app && (
+        {discoverOn && (
+          <div className="lo-hab-tabs lo-lib-tabs" role="tablist" aria-label={t("library.title")}>
+            <button type="button" role="tab" aria-selected={!discovering} className={"lo-hab-tab" + (!discovering ? " is-on" : "")} onClick={() => setTab("shelf")}>
+              <Library size={14} strokeWidth={2} aria-hidden />
+              {t("library.tabs.shelf")}
+            </button>
+            <button type="button" role="tab" aria-selected={discovering} className={"lo-hab-tab" + (discovering ? " is-on" : "")} onClick={() => setTab("discover")}>
+              <Compass size={14} strokeWidth={2} aria-hidden />
+              {t("library.tabs.discover")}
+            </button>
+          </div>
+        )}
+
+        {kindlePath && app && !discovering && (
           <div className="lo-lib-kindle" role="status">
             <Tablet size={15} strokeWidth={2} aria-hidden />
             <span>{t("library.kindle.detected")}</span>
@@ -140,7 +164,7 @@ export function LibraryScreen() {
           </div>
         )}
 
-        {koboPath && app && (
+        {koboPath && app && !discovering && (
           <div className="lo-lib-kindle" role="status">
             <HardDriveDownload size={15} strokeWidth={2} aria-hidden />
             <span>{t("library.kobo.detected")}</span>
@@ -151,14 +175,14 @@ export function LibraryScreen() {
           </div>
         )}
 
-        {loaded && (week.pages > 0 || week.seconds >= 60) && (
+        {loaded && !discovering && (week.pages > 0 || week.seconds >= 60) && (
           <div className="lo-lib-stats">
             <BookMarked size={14} strokeWidth={2} aria-hidden />
             <span>{t("library.statsStrip", { pages: week.pages, time: weekTime })}</span>
           </div>
         )}
 
-        {broken.length > 0 && (
+        {broken.length > 0 && !discovering && (
           <div className="lo-hab-warn" role="status">
             <AlertTriangle size={15} strokeWidth={2} aria-hidden />
             <span>
@@ -171,7 +195,9 @@ export function LibraryScreen() {
           </div>
         )}
 
-        {!loaded ? (
+        {discovering ? (
+          <DiscoverTab />
+        ) : !loaded ? (
           <div className="lo-lib-empty">{t("library.loading")}</div>
         ) : books.length === 0 ? (
           <div className="lo-lib-empty">

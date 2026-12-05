@@ -2,7 +2,7 @@
 module: mimari
 repos: [Loomen]
 status: aktif
-last_updated: 2026-09-13
+last_updated: 2026-12-05
 related_docs:
   - docs/planning/03-system-design.md
 ---
@@ -38,6 +38,20 @@ Hedef: kodun %85'ten fazlası masaüstü ve mobilde ortak.
 - **Tabloda biçim (LOM-98).** Hücre kutusunun altındaki şeritte biçim satırı: kapsam Hücre/Satır/Sütun (oturum boyunca hatırlanır), sola/ortaya/sağa, kalın, italik; başlıkta para birimi satırı aynı şeridin altındadır. Sütun hizası standart GFM ayraç satırına yazılır (`:---` / `:---:` / `---:`), başka görüntüleyicilerde de görünür. Satır ve hücre hizası ile kalın/italik not satırının `bicim` bölümünde: `<!-- loomen: para B=TRY bicim B=kalin 2=orta B2=sag,-kalin -->` (anahtarlar formül diliyle aynı: sütun harfi, satır numarası — 1 başlık, 2 ilk gövde satırı —, hücre B2). `para` her zaman önce ve eskisiyle birebir yazılır; `bicim` yalnız doluysa eklenir. Öncelik hücre > satır > sütun; `-kalin`/`-italik` kalıtılanı tek hücrede kapatır. Hücre metni ve formül değişmez; biçim iki modda da ortak `is-align-*`/`is-bold`/`is-italic` sınıflarıyla yalnız ekranda uygulanır ve seçilen hiza para biriminin sağa yaslamasını yener. Sütun/satır sürüklenince biçim aynı dispatch'te taşınır. Saf mantık `src/core/markdown/tableStyle.ts`, testi `src/core/__test__/tableFormatTest.ts`.
 - **Kütüphane (LOM-83).** Kitap dosyası (PDF/EPUB) kasaya girmez, cihazın uygulama klasöründe `loomen#library/` altında durur. Kasada yalnız `Kütüphane/<id>.json` kaydı (durum, kalınan yer, çizimler) ve kitabın Markdown notu bulunur; çizimler nota alıntı + bağlantı bloğu olarak yazılır. Kindle'ın `My Clippings.txt` çizimleri de (LOM-84) dosyasız `kindle` kaydı ve aynı not biçimiyle, tekrarsız alınır. KOReader çizimleri de (LOM-94) seçilen `metadata.*.lua` ya da JSON dosyasından dosyasız `koreader` kaydı olarak aynı yolla alınır. Kobo çizimleri de (LOM-95) cihazdaki `.kobo/KoboReader.sqlite` dosyasından bağımlılıksız, salt okunur SQLite okuyucuyla dosyasız `kobo` kaydı olarak alınır. Telefonda başka uygulamadan Paylaş menüsüyle (Android) ya da Kısayol ile (iPhone/iPad) gönderilen metin (LOM-96) `loomen://share?...` derin bağlantısıyla gelir; alıntı raftaki kitabın notuna eklenir, eşleşmezse kitap seçtirilir. Basılı kitap sayfasının fotoğrafındaki yazı (LOM-87) Asistan'ın sağlayıcısına Rust üzerinden okutulur ve aynı tekrarsız yolla kitabın notuna (eşleşmezse dosyasız `paper` kayda) eklenir; okunan sayfa ve süre cihazda gün gün tutulur (Raporlar > Okuma), Asistan soruda geçen kitabın çizimlerini kaynak alır. Ayrıntı: [kutuphane](kutuphane.md).
 
+## Açık Kitaplık: ağın tek istisnası (LOM-103)
+- Uygulama yerel çalışır; kitaplık tarafında tek istisna kullanıcının başlattığı **liste getirme ve
+  kitap indirme**dir. Keşfet açılınca ya da uygulama başlarken istek yapılmaz; önceki indirme kuyruğu
+  açılışta hep "durduruldu" okunur, "Sürdür" beklenir. Modüller › Kütüphane'deki anahtar kapalıyken
+  hiç bağlanılmaz. İnen kitap sonra tamamen çevrimdışı okunur.
+- Katmanlar: saf çekirdek `src/core/openLibrary/` (liste denetimi, arama, kuyruk; ağ kapısı `net.ts`
+  ayar kapalıyken komut çağırmaz) → Rust `src-tauri/src/open_library.rs` (yalnız masaüstü). Webview dış
+  adrese çıkmaz (CSP); Keşfet'te uzak resim yok, kapaklar üretilir.
+- Güvenlik: adresler Rust sabitidir (yalnız https; test derlemesi dışında http yok), arayüz yalnız
+  göreli yol + boyut + SHA-256 + biçim verir; hedef dosya adını Rust özetten üretir. Yarım dosya boyut ve
+  özet tutmadan yerine taşınmaz. Asıl adres yanıt vermezse yedek denenir.
+- Adres sabiti şimdilik boş; depo anahtarı ve kapalı arşiv uygulamaya girmez. Ayrıntı:
+  [kutuphane-acik-kitaplik](kutuphane-acik-kitaplik.md).
+
 ## Dışarıdan gelen değişiklik ve çakışma
 - Uygulama kapalıyken değişen dosya açılışta yakalanır.
 - Açık editördeki dosya diskte değişirse kullanıcıya sorulur ("yeniden yükle / benimkini koru"); sessizce ezilmez.
@@ -53,7 +67,7 @@ Hedef: kodun %85'ten fazlası masaüstü ve mobilde ortak.
 
 ## Plandan sapma (2026-09-13)
 - Plan SQLite + FTS5 dizini öngörüyordu; kodda SQLite eklentisi yok, arama JavaScript tarafında (`src/core/search/search.ts`). Arama tire, boşluk, aksan ve büyük-küçük harf farkına ve küçük yazım hatasına dayanıklıdır; kelimeler ayrı yerde olsa da bulunur, en iyi eşleşme üstte sıralanır (LOM-81).
-- Plan "ağ yok" diyordu; isteğe bağlı GitHub eşitleme ve Google Takvim bağlantısı eklendi. Çekirdek yine ağsız çalışır; bağlantılar kullanıcı açarsa devreye girer.
+- Plan "ağ yok" diyordu; isteğe bağlı GitHub eşitleme ve Google Takvim bağlantısı, sonra Açık Kitaplık indirmesi (LOM-103) eklendi. Çekirdek yine ağsız çalışır; bağlantılar kullanıcı açarsa (Açık Kitaplık: düğmeye basarsa) devreye girer.
 
 ## Ayarlar: özellik kartları (LOM-82)
 - **Kartlar LOM-112 ile Modüller sayfasına taşındı;** `FeatureCards.tsx` kaldırıldı, Ayarlar'da yerine Modüller'e giden tek satır var. Aşağıdaki bayrak ve gizleme kuralları aynen geçerli.

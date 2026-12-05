@@ -215,6 +215,27 @@ export interface InkPage {
   updatedAt: number;
 }
 
+/**
+ * Kitabın geldiği açık kaynak (LOM-103, Açık Kitaplık): kitap sayfasında kaynak ve lisans gösterilir.
+ * Yalnız Açık Kitaplık'tan inen kitapta vardır; elle eklenen kitapta yoktur.
+ */
+export interface BookOrigin {
+  kind: "open-library";
+  /** Katalogdaki kitap anahtarı: `<kaynak>:<kimlik>`. */
+  key: string;
+  /** Kaynak kimliği (ör. "openiti") ve görünen adı (ör. "OpenITI"). */
+  source: string;
+  sourceName: string;
+  /** Lisans: kimlik (ör. "cc-by-sa"), görünen ad ve https kanıt adresi. */
+  license: { id: string; name: string; evidenceUrl: string };
+  /** Kitabın geldiği katalog çekimi. */
+  snapshot?: string;
+  /** Kategorinin görünen adı (üretilmiş kapakta yazar). */
+  category?: string;
+  /** Dil kodu (ör. "ar"). */
+  language?: string;
+}
+
 export interface Book {
   /** Dosya adı da budur: `Kütüphane/<id>.json`. İçerik özetinin ilk 16 hanesi. */
   id: string;
@@ -252,6 +273,11 @@ export interface Book {
    * yoktur; boşsa dosyaya yazılmaz (eski kayıt aynı metni üretir, dosya sürümü v:1 kalır).
    */
   ink?: InkPage[];
+  /**
+   * Açık Kitaplık kaynağı (LOM-103). Eski kayıtlarda yoktur; yoksa dosyaya yazılmaz (eski kayıt
+   * aynı metni üretir, dosya sürümü v:1 kalır). Eski Loomen sürümü kaydı yeniden yazarsa bu alan düşer.
+   */
+  origin?: BookOrigin;
 }
 
 export interface BookFile {

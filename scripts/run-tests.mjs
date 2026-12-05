@@ -29,6 +29,9 @@ const suites = [
   ["scripts/open-library/curate.test.mjs", []],
   ["scripts/open-library/catalog.test.mjs", []],
   ["scripts/open-library/package.test.mjs", []],
+  // LOM-103 Açık Kitaplık (kaynağı gelince koşar).
+  ["scripts/open-library/app-catalog.test.mjs", []],
+  ["scripts/open-library/arabic-reader.test.mjs", []],
   ["src/core/__test__/coreTest.ts", []],
   ["src/core/__test__/recurrenceTest.ts", []],
   ["src/core/__test__/planDayTest.ts", []],
@@ -101,6 +104,14 @@ const suites = [
   ["src/core/__test__/zipTest.ts", []],
   ["src/core/__test__/epubTest.ts", []],
   ["src/core/__test__/editorWidthTest.ts", []],
+  // LOM-103 Açık Kitaplık çekirdeği ve ekran kaynak metni denetimi.
+  ["src/core/__test__/openLibraryCatalogTest.ts", []],
+  ["src/core/__test__/openLibrarySearchTest.ts", []],
+  ["src/core/__test__/openLibraryCoverTest.ts", []],
+  ["src/core/__test__/openLibraryQueueTest.ts", []],
+  ["src/core/__test__/openLibraryBookTest.ts", []],
+  ["src/core/__test__/openLibraryTextSearchTest.ts", []],
+  ["src/core/__test__/openLibraryUiTest.ts", []],
 ];
 
 let failed = 0;

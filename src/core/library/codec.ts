@@ -16,6 +16,7 @@ import {
   type Anchor,
   type Book,
   type BookFormat,
+  type BookOrigin,
   type BookPosition,
   type BookStatus,
   type Highlight,
@@ -283,6 +284,58 @@ export function decodeInk(v: unknown): InkPage[] | null {
   return pages.sort((a, b) => a.page - b.page);
 }
 
+const ORIGIN_TEXT_MAX = 512;
+const originText = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= ORIGIN_TEXT_MAX;
+const isHttpsUrl = (v: unknown): v is string => {
+  if (!originText(v)) return false;
+  try {
+    return new URL(v).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+/** Açık Kitaplık kaynağı (LOM-103): alanlar sabit sırayla; boş isteğe bağlı alan yazılmaz. */
+export function encodeOrigin(o: BookOrigin): BookOrigin {
+  const out: BookOrigin = {
+    kind: "open-library",
+    key: o.key,
+    source: o.source,
+    sourceName: o.sourceName,
+    license: { id: o.license.id, name: o.license.name, evidenceUrl: o.license.evidenceUrl },
+  };
+  if (o.snapshot) out.snapshot = o.snapshot;
+  if (o.category) out.category = o.category;
+  if (o.language) out.language = o.language;
+  return out;
+}
+
+/**
+ * Kaynak alanını oku. Alan yoksa undefined; varsa ama bozuksa null — kayıt bozuk sayılır ve üstüne
+ * yazılmaz (çizimlerle aynı katılık: kaynak ve lisans bilgisi sessizce silinmesin).
+ */
+export function decodeOrigin(v: unknown): BookOrigin | undefined | null {
+  if (v === undefined) return undefined;
+  if (!isObj(v) || v.kind !== "open-library") return null;
+  if (!originText(v.key) || !/^[^:\s]+:[^:\s]+$/.test(v.key)) return null;
+  if (!originText(v.source) || !originText(v.sourceName)) return null;
+  const l = v.license;
+  if (!isObj(l) || !originText(l.id) || !originText(l.name) || !isHttpsUrl(l.evidenceUrl)) return null;
+  const out: BookOrigin = {
+    kind: "open-library",
+    key: v.key,
+    source: v.source,
+    sourceName: v.sourceName,
+    license: { id: l.id, name: l.name, evidenceUrl: l.evidenceUrl },
+  };
+  for (const k of ["snapshot", "category", "language"] as const) {
+    if (v[k] === undefined) continue;
+    if (!originText(v[k])) return null;
+    out[k] = v[k] as string;
+  }
+  return out;
+}
+
 /** Kaydı dosya metnine çevir. */
 export function encodeBook(b: Book): string {
   const book: Record<string, unknown> = { id: b.id, title: b.title };
@@ -306,6 +359,7 @@ export function encodeBook(b: Book): string {
     .map(encodeInkPage)
     .filter((p) => (p.strokes as unknown[]).length);
   if (ink.length) book.ink = ink;
+  if (b.origin) book.origin = encodeOrigin(b.origin);
   return JSON.stringify({ v: BOOK_FILE_VERSION, book }, null, 2) + "\n";
 }
 
@@ -337,6 +391,8 @@ export function decodeBook(raw: string): Book | null {
   }
   const ink = decodeInk(b.ink);
   if (!ink) return null; // bozuk kalem verisi → dosya bozuk (sessizce silinmesin)
+  const origin = decodeOrigin(b.origin);
+  if (origin === null) return null; // bozuk kaynak bilgisi → dosya bozuk (sessizce silinmesin)
   const addedAt = isNum(b.addedAt) ? b.addedAt : 0;
   const book: Book = {
     id: b.id,
@@ -359,5 +415,6 @@ export function decodeBook(raw: string): Book | null {
   if (pos) book.position = pos;
   if (isNum(b.positionSavedAt)) book.positionSavedAt = b.positionSavedAt;
   if (ink.length) book.ink = ink;
+  if (origin) book.origin = origin;
   return book;
 }

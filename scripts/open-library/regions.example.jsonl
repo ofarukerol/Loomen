@@ -1,0 +1,4 @@
+{"key":"gutenberg:ornek-1","region":"TR","decision":"allow","by":"Kurgusal Onaylayan","at":"2026-11-20","note":"Kurgusal örnek; gerçek onay değildir."}
+{"key":"openiti:ornek-2","region":"TR","decision":"allow","by":"Kurgusal Onaylayan","at":"2026-11-20"}
+{"key":"openiti:ornek-2","region":"DE","decision":"deny","by":"Kurgusal Onaylayan","at":"2026-11-20","note":"Türkiye onayı başka ülkeye geçmez; her ülke ayrı satırdır."}
+{"key":"wikisource:ornek-3","region":"TR","decision":"deny","by":"Kurgusal Onaylayan","at":"2026-11-21","note":"İzni belirsiz; listeye girmez."}

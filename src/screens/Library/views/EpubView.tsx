@@ -22,6 +22,7 @@ import {
   chapterTitle,
   epubProgress,
   isExternalHref,
+  isRtlEpub,
   mimeOf,
   parseEpub,
   resolveHref,
@@ -876,7 +877,8 @@ export default function EpubView({
   }, [tocOpen]);
 
   const themeClass: Record<ReaderTheme, string> = { light: "", dark: " is-dark", sepia: " is-sepia" };
-  const rtl = s?.direction === "rtl" || (!s?.direction && /^(ar|he|fa|ur|yi|ps|ckb)\b/i.test(s?.language ?? ""));
+  // Yön kararı çekirdekte (LOM-103): spine yönü, yoksa dil kodu (Arapça sağdan sola).
+  const rtl = isRtlEpub(s);
   const total = s?.spine.length ?? 0;
   const title = s ? (chapterTitle(s, chapter) ?? tt("library.note.section", "Bölüm {{n}}", { n: chapter + 1 })) : "";
   const tocItems = s

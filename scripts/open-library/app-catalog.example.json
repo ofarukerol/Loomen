@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "region": "TR",
+  "snapshot": "ornek-cekim-1",
+  "sources": [
+    {
+      "id": "openiti",
+      "name": "OpenITI"
+    },
+    {
+      "id": "gutenberg",
+      "name": "Project Gutenberg"
+    }
+  ],
+  "categories": [
+    {
+      "id": "islami",
+      "name": "İslami Eserler",
+      "children": [
+        {
+          "id": "islami-hadis-metinleri",
+          "name": "Hadis Metinleri"
+        }
+      ]
+    },
+    {
+      "id": "diger",
+      "name": "Diğer"
+    }
+  ],
+  "authors": [
+    {
+      "id": "yazar-kurgusal-1",
+      "name": "Kurgusal Muhaddis",
+      "variants": [
+        "محدث خيالي"
+      ],
+      "deathYear": 870
+    },
+    {
+      "id": "yazar-kurgusal-2",
+      "name": "Kurgusal Yazar",
+      "variants": [],
+      "deathYear": null
+    }
+  ],
+  "books": [
+    {
+      "key": "gutenberg:ornek-1",
+      "title": "Kurgusal Hikâyeler",
+      "authorId": "yazar-kurgusal-2",
+      "category": "diger",
+      "language": "tr",
+      "source": "gutenberg",
+      "format": "epub",
+      "license": {
+        "id": "public-domain",
+        "name": "Kamu malı",
+        "evidenceUrl": "https://example.org/kurgusal-lisans/1"
+      },
+      "file": {
+        "path": "books/snapshots/ornek-cekim-1/gutenberg/public/ornek-1.epub",
+        "size": 182344,
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "cover": {
+        "path": "books/snapshots/ornek-cekim-1/gutenberg/public/ornek-1.cover.jpg",
+        "size": 40211,
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    },
+    {
+      "key": "openiti:ornek-2",
+      "title": "كتاب الحديث الخيالي",
+      "authorId": "yazar-kurgusal-1",
+      "category": "islami-hadis-metinleri",
+      "language": "ar",
+      "source": "openiti",
+      "format": "epub",
+      "license": {
+        "id": "cc-by-sa",
+        "name": "CC BY-SA",
+        "evidenceUrl": "https://example.org/kurgusal-lisans/2"
+      },
+      "file": {
+        "path": "books/snapshots/ornek-cekim-1/openiti/public/ornek-2.epub",
+        "size": 912004,
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "cover": null
+    }
+  ]
+}

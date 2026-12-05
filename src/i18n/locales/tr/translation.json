@@ -1793,6 +1793,112 @@
       "saveError": "Alıntı kaydedilemedi. Kasaya yazılamadı.",
       "addError": "Alıntı eklenemedi: {{detail}}",
       "badImage": "Bu görsel açılamadı. JPEG ya da PNG bir fotoğrafla yeniden deneyin."
+    },
+    "tabs": {
+      "shelf": "Rafım",
+      "discover": "Keşfet"
+    },
+    "openLibrary": {
+      "title": "Açık Kitaplık",
+      "sub": "Keşfet sekmesinde açık kitaplıktaki kitapları bulup indir. Loomen yalnız sen indir deyince internete çıkar; kapatınca hiç bağlanmaz.",
+      "desktopOnly": "Şimdilik yalnız masaüstünde çalışır."
+    },
+    "info": {
+      "menu": "Kitap bilgisi",
+      "title": "Kitap bilgisi",
+      "manual": "Bu kitap elle eklendi; kaynak bilgisi yok."
+    },
+    "discover": {
+      "introTitle": "Açık kitaplığı keşfet",
+      "intro": "Paylaşımı Türkiye için onaylanmış kitapları buradan bulup indirebilirsin. Loomen yalnız sen düğmeye basınca internete çıkar; inen kitap internetsiz de açılır.",
+      "fetch": "Listeyi getir",
+      "refresh": "Listeyi yenile",
+      "fetching": "Liste getiriliyor…",
+      "unconfigured": "Açık Kitaplık adresi henüz ayarlanmadı; bu sürümde liste getirilemiyor.",
+      "error": "Liste getirilemedi: {{detail}}",
+      "catalogRejected": "Gelen liste kullanılamadı; bozuk ya da Türkiye için değil.",
+      "mirror": "Asıl adres yanıt vermedi; liste yedek adresten geldi.",
+      "searchPlaceholder": "Ad ya da yazar ara…",
+      "clearSearch": "Aramayı temizle",
+      "filters": {
+        "category": "Kategori",
+        "language": "Dil",
+        "period": "Dönem",
+        "source": "Kaynak",
+        "all": "Tümü",
+        "clear": "Süzgeçleri temizle"
+      },
+      "unknownLanguage": "Dili belirsiz",
+      "period": {
+        "unknown": "Bilinmiyor",
+        "century": "{{n}}. yüzyıl",
+        "centuryBc": "MÖ {{n}}. yüzyıl"
+      },
+      "results_one": "{{count}} kitap",
+      "results_other": "{{count}} kitap",
+      "noResults": "Aramana uyan kitap yok.",
+      "pager": "Sayfalar",
+      "prev": "Önceki sayfa",
+      "next": "Sonraki sayfa",
+      "pageOf": "{{page}} / {{pages}}",
+      "details": "{{name}} — kitap sayfası",
+      "onShelf": "Rafta",
+      "queued": "İndirme sırasında",
+      "downloadSize": "İndir ({{size}})",
+      "openOnShelf": "Rafta aç",
+      "downloadAuthor": "Yazarın bütün eserlerini indir",
+      "downloadCategory": "Kategorinin tamamını indir",
+      "downloadCategoryNamed": "{{name}} kategorisinin tamamını indir",
+      "authorBooks": "Yazarın kitaplarını göster",
+      "openEvidence": "Lisans kanıtını tarayıcıda aç",
+      "field": {
+        "author": "Yazar",
+        "category": "Kategori",
+        "language": "Dil",
+        "period": "Dönem",
+        "format": "Biçim",
+        "size": "Boyut",
+        "source": "Kaynak",
+        "license": "Lisans",
+        "evidence": "Lisans kanıtı"
+      },
+      "plan": {
+        "title": "Toplu indirme",
+        "titleAuthor": "{{name}} — bütün eserleri",
+        "titleCategory": "{{name}} — kategorinin tamamı",
+        "empty": "İnecek kitap yok; hepsi zaten rafta.",
+        "start": "İndirmeye başla",
+        "cancel": "Vazgeç",
+        "body_one": "{{count}} kitap inecek, yaklaşık {{size}} yer kaplayacak.",
+        "body_other": "{{count}} kitap inecek, yaklaşık {{size}} yer kaplayacak.",
+        "onShelf_one": "{{count}} kitap zaten rafta; yeniden inmeyecek.",
+        "onShelf_other": "{{count}} kitap zaten rafta; yeniden inmeyecek."
+      },
+      "strip": {
+        "running": "İndiriliyor: {{title}}",
+        "starting": "İndirme başlıyor…",
+        "paused": "İndirme durduruldu; kaldığı yerden sürdürebilirsin.",
+        "done": "İndirme bitti",
+        "progress": "{{done}} / {{total}} kitap · {{bytes}} / {{size}}",
+        "pause": "Durdur",
+        "resume": "Sürdür",
+        "retry": "Yeniden dene",
+        "discard": "İndirmeden vazgeç",
+        "close": "Kapat",
+        "failed_one": "{{count}} kitap inmedi",
+        "failed_other": "{{count}} kitap inmedi"
+      },
+      "rejected": "İnen dosya doğrulanamadı; rafa eklenmedi.",
+      "addFailed": {
+        "broken": "Rafta bu kitabın okunamayan bir kaydı var; üstüne yazılmadı.",
+        "missing": "İnen dosya uygulama klasöründe bulunamadı.",
+        "failed": "Kitap rafa eklenemedi."
+      },
+      "doneWithErrors_one": "İndirme bitti; {{count}} kitap inmedi. Şeritten yeniden deneyebilirsin.",
+      "doneWithErrors_other": "İndirme bitti; {{count}} kitap inmedi. Şeritten yeniden deneyebilirsin.",
+      "busyQueue": "Başka bir indirme sürüyor ya da durdurulmuş bekliyor. Önce onu bitir ya da vazgeç.",
+      "allOnShelf": "Seçilen kitapların hepsi zaten rafta.",
+      "inTexts": "İndirilenlerin içinde"
     }
   },
   "selbar": {

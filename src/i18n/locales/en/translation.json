@@ -1793,6 +1793,112 @@
       "saveError": "The quote could not be saved to the vault.",
       "addError": "Could not add the quote: {{detail}}",
       "badImage": "This image could not be opened. Try again with a JPEG or PNG photo."
+    },
+    "tabs": {
+      "shelf": "My shelf",
+      "discover": "Discover"
+    },
+    "openLibrary": {
+      "title": "Open Library",
+      "sub": "Find and download books from the open library in the Discover tab. Loomen only goes online when you ask it to download; switched off, it never connects.",
+      "desktopOnly": "Desktop only for now."
+    },
+    "info": {
+      "menu": "Book info",
+      "title": "Book info",
+      "manual": "This book was added by hand; there is no source information."
+    },
+    "discover": {
+      "introTitle": "Explore the open library",
+      "intro": "Find and download books cleared for sharing in Türkiye. Loomen only goes online when you press a button; downloaded books open offline too.",
+      "fetch": "Get the list",
+      "refresh": "Refresh list",
+      "fetching": "Getting the list…",
+      "unconfigured": "The Open Library address isn't set up yet; this version can't get the list.",
+      "error": "Couldn't get the list: {{detail}}",
+      "catalogRejected": "The list can't be used; it's damaged or not for Türkiye.",
+      "mirror": "The main address didn't respond; the list came from the backup address.",
+      "searchPlaceholder": "Search title or author…",
+      "clearSearch": "Clear search",
+      "filters": {
+        "category": "Category",
+        "language": "Language",
+        "period": "Period",
+        "source": "Source",
+        "all": "All",
+        "clear": "Clear filters"
+      },
+      "unknownLanguage": "Unknown language",
+      "period": {
+        "unknown": "Unknown",
+        "century": "Century {{n}}",
+        "centuryBc": "Century {{n}} BC"
+      },
+      "results_one": "{{count}} book",
+      "results_other": "{{count}} books",
+      "noResults": "No books match your search.",
+      "pager": "Pages",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "{{page}} / {{pages}}",
+      "details": "{{name}} — book page",
+      "onShelf": "On shelf",
+      "queued": "In the download queue",
+      "downloadSize": "Download ({{size}})",
+      "openOnShelf": "Open from shelf",
+      "downloadAuthor": "Download all of the author's works",
+      "downloadCategory": "Download the whole category",
+      "downloadCategoryNamed": "Download all of {{name}}",
+      "authorBooks": "Show the author's books",
+      "openEvidence": "Open licence evidence in the browser",
+      "field": {
+        "author": "Author",
+        "category": "Category",
+        "language": "Language",
+        "period": "Period",
+        "format": "Format",
+        "size": "Size",
+        "source": "Source",
+        "license": "Licence",
+        "evidence": "Licence evidence"
+      },
+      "plan": {
+        "title": "Bulk download",
+        "titleAuthor": "{{name}} — all works",
+        "titleCategory": "{{name}} — whole category",
+        "empty": "Nothing to download; all of them are already on your shelf.",
+        "start": "Start download",
+        "cancel": "Cancel",
+        "body_one": "{{count}} book will be downloaded, taking about {{size}}.",
+        "body_other": "{{count}} books will be downloaded, taking about {{size}}.",
+        "onShelf_one": "{{count}} book is already on your shelf and won't be downloaded again.",
+        "onShelf_other": "{{count}} books are already on your shelf and won't be downloaded again."
+      },
+      "strip": {
+        "running": "Downloading: {{title}}",
+        "starting": "Starting download…",
+        "paused": "Download paused; you can resume where it left off.",
+        "done": "Download finished",
+        "progress": "{{done}} / {{total}} books · {{bytes}} / {{size}}",
+        "pause": "Pause",
+        "resume": "Resume",
+        "retry": "Try again",
+        "discard": "Cancel download",
+        "close": "Close",
+        "failed_one": "{{count}} book didn't download",
+        "failed_other": "{{count}} books didn't download"
+      },
+      "rejected": "The downloaded file couldn't be verified; it wasn't added to the shelf.",
+      "addFailed": {
+        "broken": "There's an unreadable record for this book on the shelf; it wasn't overwritten.",
+        "missing": "The downloaded file wasn't found in the app folder.",
+        "failed": "The book couldn't be added to the shelf."
+      },
+      "doneWithErrors_one": "Download finished; {{count}} book didn't download. You can try again from the strip.",
+      "doneWithErrors_other": "Download finished; {{count}} books didn't download. You can try again from the strip.",
+      "busyQueue": "Another download is running or paused. Finish or cancel it first.",
+      "allOnShelf": "All of the selected books are already on your shelf.",
+      "inTexts": "Inside downloaded books"
     }
   },
   "selbar": {

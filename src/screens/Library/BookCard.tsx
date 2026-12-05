@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, FileText, MoreHorizontal, NotebookText, Trash2 } from "lucide-react";
+import { BookOpen, FileText, Info, MoreHorizontal, NotebookText, Trash2 } from "lucide-react";
 import { BOOK_STATUSES, hasBookFile, type Book, type BookStatus } from "../../core/library";
 import { useAppStore, useModalLayer } from "../../store/useAppStore";
+import { BookInfoDialog } from "./Discover/BookInfoDialog";
+import { GeneratedCover } from "./Discover/GeneratedCover";
 
 /** Kapak yoksa başlıktan renkli bir yüzey (aynı kitap her zaman aynı ton). */
 function hue(id: string): number {
@@ -19,6 +21,8 @@ function hue(id: string): number {
  * Paylaş ile gelen ve raftaki kitapla eşleşmeyen alıntının kaydı (LOM-96, biçim `shared`) da böyledir:
  * rozeti "PAYLAŞILDI", karta dokununca notu açılır.
  * Fotoğraftan alıntıyla açılan basılı kitap (LOM-87, biçim `paper`) da dosyasızdır: rozeti "BASILI".
+ * Açık Kitaplık'tan inen kitap (LOM-103, `origin`): kapak resmi yoksa ad, yazar ve kategoriden üretilmiş
+ * kapak; ⋯ menüsünde "Kitap bilgisi" (kaynak ve lisans, kayıttan okunur, çevrimdışı).
  */
 export function BookCard({ book, onRemove }: { book: Book; onRemove: (b: Book) => void }) {
   const { t } = useTranslation();
@@ -27,6 +31,7 @@ export function BookCard({ book, onRemove }: { book: Book; onRemove: (b: Book) =
   const setStatus = useAppStore((s) => s.librarySetStatus);
   const openNote = useAppStore((s) => s.libraryOpenNote);
   const [menu, setMenu] = useState(false);
+  const [info, setInfo] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   // Android geri tuşu açık menüyü kapatsın (ekrandan çıkmasın); kapatma yolu Escape.
   useModalLayer(menu);
@@ -60,6 +65,8 @@ export function BookCard({ book, onRemove }: { book: Book; onRemove: (b: Book) =
       >
         {cover ? (
           <img src={cover} alt="" draggable={false} />
+        ) : book.origin ? (
+          <GeneratedCover title={book.title} author={book.author} category={book.origin.category} seed={book.origin.key} />
         ) : (
           <span className="lo-book__blank" style={{ ["--book-h" as string]: String(hue(book.id)) }}>
             <span className="lo-book__blank-title">{book.title}</span>
@@ -120,6 +127,12 @@ export function BookCard({ book, onRemove }: { book: Book; onRemove: (b: Book) =
                   <NotebookText size={14} strokeWidth={2} aria-hidden />
                   {t("library.openNote")}
                 </button>
+                {book.origin && (
+                  <button type="button" role="menuitem" onClick={() => (setMenu(false), setInfo(true))}>
+                    <Info size={14} strokeWidth={2} aria-hidden />
+                    {t("library.info.menu")}
+                  </button>
+                )}
                 <button type="button" role="menuitem" className="is-danger" onClick={() => (setMenu(false), onRemove(book))}>
                   <Trash2 size={14} strokeWidth={2} aria-hidden />
                   {t("library.remove")}
@@ -129,6 +142,7 @@ export function BookCard({ book, onRemove }: { book: Book; onRemove: (b: Book) =
           </div>
         </div>
       </div>
+      {info && <BookInfoDialog book={book} cover={cover} onClose={() => setInfo(false)} />}
     </article>
   );
 }

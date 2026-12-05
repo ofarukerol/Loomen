@@ -263,6 +263,60 @@ kontrolü olmadığını açıkça yazar. Bu kontrol **uygulama ekranında elle 
 Okuyucu kodu TypeScript olduğundan esbuild ile derlenir; bu kontrol için depoda `npm install`
 yapılmış olmalıdır (diğer araçlar paket istemez). PDF kontrolü ayrıca pdfjs-dist'i ve onun istediği Node 22.13+ (ya da 24+) sürümünü gerektirir; bunlar yoksa araç kitabı "açılmadı" diye suçlamaz, eksik ortamı söyleyen bir hatayla durur.
 
+## Uygulama listesi
+
+`app-catalog.mjs` Loomen'in Keşfet ekranında okuyacağı kitap listesini (sözleşme sürüm 1) üretir.
+Çevrimdışıdır; ağ, yükleme ve silme yoktur, paket ve alım klasörlerine hiçbir şey yazılmaz.
+
+```sh
+node --test scripts/open-library/app-catalog.test.mjs
+node scripts/open-library/app-catalog.mjs build /yerel/kitap-ciktisi/2026-11-12-01/package /yerel/alim /yerel/ulke-onaylari.jsonl /yerel/uygulama/catalog.TR.json [--region TR] [--periods /yerel/donemler.jsonl]
+```
+
+**Girdiler:** `package.mjs`'in `package/` klasörü, `intake.mjs` çalışma klasörü (alım; lisans ve kanıt
+buradaki kayıtlardan okunur) ve ülke onay dosyası. Çıktı dosyası paket ya da alım klasörünün içinde olamaz.
+`--region` verilmezse `TR` kullanılır.
+
+**Ülke onay dosyası** (`regions.example.jsonl` kurgusal örnektir): satır başına bir kitap ve bir ülke.
+
+```json
+{"key":"gutenberg:kitap-1","region":"TR","decision":"allow","by":"Onaylayanın adı","at":"2026-11-20","note":"isteğe bağlı"}
+```
+
+`decision` `allow` ya da `deny` olur; `by` zorunludur, `at` (YYYY-AA-GG) ve `note` isteğe bağlıdır.
+Ülke iki büyük harfli koddur; "tümü" gibi toplu onay yazılamaz. Aynı kitap-ülke çifti iki kez yazılırsa
+araç durur. Onay dosyası araçta kural üretmez: hangi kitabın hangi ülkede paylaşılabileceğine onaylayan karar verir.
+
+**Listeye ne girer:** yalnız açık listede olan, alım kaydında açık kararlı ve https kanıtlı, okuyucunun
+açtığı biçimde (EPUB ya da PDF) olan ve onay dosyasında **tam o ülke için** `allow` satırı bulunan kitap.
+Türkiye onayı başka ülkeye, başka ülkenin onayı Türkiye'ye sayılmaz. Onayı olmayan ya da `deny` yazılan
+(izni belirsiz) kitap listeye girmez. Kapalı arşiv kitabına yazılmış onay kullanılmaz ve ekranda bildirilir.
+Onay dosyası boşsa liste boş çıkar ve Keşfet boş görünür. Açık listedeki kitabın alım kaydı yoksa, kayıtta
+kapalı/bekleyen görünüyorsa ya da kanıtı yoksa araç durur ve hiçbir şey yazmaz.
+
+**Listenin içeriği:** `version`, `region`, `snapshot`; kitabı olan kaynaklar (`id`, görünen ad), kitabı olan
+kategoriler (ağaç, Türkçe adlarla), listedeki kitapların yazarları (ad, diğer yazımlar, vefat yılı) ve kitaplar.
+Her kitapta anahtar, başlık, yazar kimliği, kategori, dil (`tr`, `ar` gibi), kaynak, biçim, lisans (kimlik, görünen
+ad, kanıt adresi), dosyanın açık bölümdeki yolu, boyutu ve SHA-256'sı ile kapak bulunur. SVG kapak listeye girmez
+(`cover: null`); uygulama kapağı kendisi üretir. `app-catalog.example.json` kurgusal örnektir. **Depo adı
+yazılmaz**: dosya yolu (`books/snapshots/<çekim>/<kaynak>/public/<dosya>`) açık bölümün kök adresine eklenir;
+kapalı arşivin yolu ve yazarları listede hiç yer almaz. Zaman damgası yoktur; aynı girdi aynı baytı verir.
+
+**Dönem (isteğe bağlı):** `--periods` dosyasında satır başına `{"authorId":"yazar-kimliği","deathYear":870}`
+(miladi vefat yılı). Yılı yazılmamış yazarda `deathYear: null` olur; uygulama bunu "Bilinmiyor" diye gösterir.
+
+### Elle yükleme
+
+Araç yükleme yapmaz; yükleme açık bölümün sahibi tarafından elle yapılır:
+
+1. Çekimi doğrula: `node scripts/open-library/prepare.mjs verify /yerel/kitap-ciktisi/<çekim>`.
+2. `uploads.json` içindeki **yalnız açık** satırları (`visibility: "public"`) açık bölüme aynı nesne yoluyla yükle.
+   Listedeki her kitabın dosyası açık bölümde olmalı; yüklenmemiş kitap Keşfet'te iner gibi görünüp hata verir.
+3. Uygulama listesini üret (yukarıdaki komut); araç sonunda SHA-256'yı ve önerilen nesne yolunu yazar.
+4. Listeyi açık bölüme `app/v1/catalog.TR.json` yoluyla yükle (ülke başına ayrı dosya). Kapalı arşiv, depo
+   anahtarı ve `books.private.json` açık bölüme yüklenmez.
+5. Tarayıcıda açık adresten listeyi indirip SHA-256'sını araçtaki değerle karşılaştır.
+
 ## Sonraki işe teslim
 
 Kaynak alma `intake.mjs`, bozuk ve tekrar ayıklama, Arapça EPUB dönüştürme ve

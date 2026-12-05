@@ -572,6 +572,11 @@ interface AppState {
   libraryBusy: boolean;
   /** Kitap kimliği → kapak resminin geçici adresi (blob URL). */
   libraryCovers: Record<string, string>;
+  /**
+   * Açık Kitaplık (LOM-103): Keşfet sekmesi ve kitaplık için ağ. Kapalıyken hiçbir kitaplık komutu
+   * çağrılmaz; açıkken de yalnız kullanıcı düğmeye basınca ağa çıkılır. Cihaz ayarı, varsayılan açık.
+   */
+  openLibraryOn: boolean;
   /** Bağlı Kindle'daki çizim dosyasının yolu (LOM-84); bağlı değilse null. */
   kindleDevicePath: string | null;
   /** Bağlı Kobo'daki veritabanının yolu (LOM-95); bağlı değilse null. */
@@ -874,6 +879,14 @@ interface AppState {
   libraryImport: () => Promise<void>;
   /** Bu cihazda dosyası olmayan kitabın dosyasını yeniden seçtir (özet tutmalı). */
   libraryRelink: (id: string) => Promise<boolean>;
+  /** Açık Kitaplık anahtarı (LOM-103). */
+  setOpenLibraryOn: (on: boolean) => void;
+  /**
+   * Açık Kitaplık'tan inen kitabı rafa al (LOM-103). Dosya uygulama klasöründe olmalı (Rust
+   * denetleyip yerine taşıdı); aynı kimlikli kitap ikinci kez eklenmez. `note` false ise not ilk
+   * çizimde ya da "Notu aç"ta oluşur (toplu indirme kasayı nota boğmasın).
+   */
+  libraryAddDownloaded: (draft: Book, opts?: { note?: boolean }) => Promise<"added" | "exists" | "broken" | "missing" | "failed">;
   librarySetStatus: (id: string, status: BookStatus) => Promise<void>;
   /** Kitabı raftan kaldır: kayıt çöpe, cihazdaki kopya ve kapak silinir; not kasada kalır. */
   libraryRemove: (id: string) => Promise<void>;
@@ -2730,6 +2743,7 @@ export const useAppStore = create<AppState>()(
     libraryFilter: "all",
     libraryBusy: false,
     libraryCovers: {},
+    openLibraryOn: true,
     kindleDevicePath: null,
     koboDevicePath: null,
     pendingShare: null,
@@ -5269,6 +5283,29 @@ export const useAppStore = create<AppState>()(
       }
     },
 
+    setOpenLibraryOn: (on) => set({ openLibraryOn: on === true }),
+
+    libraryAddDownloaded: async (draft, opts) => {
+      const src = backend;
+      if (libraryVaultOf !== src) await get().libraryLoad();
+      if (backend !== src) return "failed";
+      // Denetimden geçmeyen ya da yerine taşınmamış dosya rafa girmez (K4).
+      if (!hasBookFile(draft) || !(await getBookFiles().exists(bookFileName(draft)).catch(() => false))) return "missing";
+      if (bookById(draft.id)) return "exists";
+      if (get().libraryBroken.includes(`${draft.id}.json`)) return "broken";
+      const taken = new Set(get().notes.map((n) => n.path));
+      const book: Book = { ...draft, notePath: freeNotePath(draft.title, (p) => taken.has(p)) };
+      if (!(await bookCommit(book))) return "failed";
+      if (opts?.note !== false) {
+        try {
+          await syncBookNote(book.id, (text) => text);
+        } catch (e) {
+          await noteSyncFailed(e);
+        }
+      }
+      return "added";
+    },
+
     librarySetStatus: async (id, status) => {
       const book = bookById(id);
       if (!book) return;
@@ -6162,6 +6199,8 @@ export const useAppStore = create<AppState>()(
           // Kütüphane (LOM-83): bozuk kayıt varsayılana döner.
           libraryFilter: isShelfFilter(p.libraryFilter) ? p.libraryFilter : current.libraryFilter,
           readerPrefs: p.readerPrefs === undefined ? current.readerPrefs : normalizeReaderPrefs(p.readerPrefs),
+          // Açık Kitaplık (LOM-103): bozuk kayıt varsayılana (açık) döner.
+          openLibraryOn: typeof p.openLibraryOn === "boolean" ? p.openLibraryOn : current.openLibraryOn,
           readingLog: normalizeReadingLog(p.readingLog, habitDayKey(new Date())),
           // Okuma istatistiği (LOM-87): bozuk gün/kimlik/sayı atılır, eski günler budanır.
           readingStats: pruneReadingStats(normalizeReadingStats(p.readingStats), habitDayKey(new Date())),
@@ -6285,6 +6324,8 @@ export const useAppStore = create<AppState>()(
         // Kütüphane: yalnız raf süzgeci ve okuyucu tercihleri. Kitap kayıtları kasada durur.
         libraryFilter: s.libraryFilter,
         readerPrefs: s.readerPrefs,
+        // Açık Kitaplık anahtarı (LOM-103). Liste ve indirme kuyruğu openLibraryStore'da durur.
+        openLibraryOn: s.openLibraryOn,
         // Okuma kütüğü (LOM-93): cihaza özel; yalnız bugünün kaydı anlamlı.
         readingLog: s.readingLog,
         // Okuma istatistiği (LOM-87): cihaza özel, kasaya yazılmaz.

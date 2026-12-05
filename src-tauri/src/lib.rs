@@ -5,6 +5,7 @@
 //  - google      : Google Takvim OAuth + API
 //  - ai          : AI asistanı (LLM sağlayıcı köprüsü + anahtar deposu) — opsiyonel modül
 //  - surum       : loomen.org sürüm dosyası (mobil güncelleme uyarısı)
+//  - open_library: Açık Kitaplık listesi ve kitap indirme — YALNIZ masaüstü (mobil sonraki kart)
 mod ai;
 mod github;
 mod github_api;
@@ -17,6 +18,8 @@ mod updater;
 #[cfg(target_os = "macos")]
 mod macos_bookmark;
 mod surum;
+#[cfg(desktop)]
+mod open_library;
 
 use tauri_plugin_fs::FsExt;
 
@@ -262,6 +265,10 @@ pub fn run() {
         updater::update_check,
         updater::update_install,
         surum::surum_kontrol,
+        open_library::open_library_configured,
+        open_library::open_library_catalog,
+        open_library::open_library_download,
+        open_library::open_library_cancel,
     ]);
 
     // Mobil: git_sync YOK (git2 derlenmez); senkron github_api ile.
