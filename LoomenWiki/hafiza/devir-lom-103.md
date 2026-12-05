@@ -79,7 +79,7 @@ Kütüphane'ye açık kitaplık için Keşfet sekmesi, tek ve toplu indirme, kay
 
 Testler KALDI; iş doğrulanmadı.
 
-> Tip denetimi hatasız geçti (npm run typecheck ve npx tsc --noEmit -p tsconfig.json). npm test ile 85 test dosyasının tümü geçti. Rust'ta open_library testlerinin 21'i de geçti. Değişen dosya listesi alındı (çıkış kodu 0). Canlı doğrulama insana kaldı.
+> İş yarıda durduruldu; testler koşmadı.
 
 ## Kanıt
 
