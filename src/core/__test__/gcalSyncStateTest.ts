@@ -1,5 +1,5 @@
 // Google Takvim eşitleme durumu (LOM-117) — hata sınıflama ve sonuç kararı.
-import { isGcalAuthError, gcalSyncStatus, shouldSkipOrphanDelete } from "../gcalSyncState";
+import { gcalStatusAfterPull, isGcalAuthError, gcalSyncStatus, shouldSkipOrphanDelete } from "../gcalSyncState";
 
 let fails = 0;
 function check(name: string, cond: boolean): void {
@@ -46,6 +46,16 @@ eq("push yetki hatası", gcalSyncStatus({ pushTotal: 1, pushFailed: 1, firstPush
 check("boş istek + dolu eşleme → silme atla", shouldSkipOrphanDelete(0, 5));
 check("boş + boş → atlamaya gerek yok", !shouldSkipOrphanDelete(0, 0));
 check("istek var → normal sil", !shouldSkipOrphanDelete(3, 5));
+
+eq("okuma hatası durumda görünür", gcalStatusAfterPull(null, null, "yarım: ağ"), "yarım: ağ");
+eq("okuma hatası 'eşitlendi' yazısını ezer", gcalStatusAfterPull("synced", null, "yarım: ağ"), "yarım: ağ");
+eq("okuma düzelince kendi uyarısı kalkar", gcalStatusAfterPull("yarım: ağ", "yarım: ağ", null), null);
+eq("okuma düzelince yetki uyarısı kalkar", gcalStatusAfterPull("authExpired", null, null), null);
+eq("okuma başarısı yazma uyarısını silmez", gcalStatusAfterPull("yarım: yazma", "yarım: ağ", null), "yarım: yazma");
+eq("okuma hatası yazma ve yetki uyarısını ezmez", [
+  gcalStatusAfterPull("yarım: yazma", null, "yarım: ağ"),
+  gcalStatusAfterPull("authExpired", null, "yarım: ağ"),
+], ["yarım: yazma", "authExpired"]);
 
 if (fails) {
   console.error(`${fails} başarısız`);

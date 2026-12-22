@@ -478,7 +478,7 @@
     "noClientId": "Google OAuth client not configured (VITE_GOOGLE_CLIENT_ID / _SECRET).",
     "disconnect": "Disconnect",
     "calendar": "Calendar",
-    "calendarSub": "Calendar to push tasks to and pull events from.",
+    "calendarSub": "Tasks are sent to the selected calendar. Events are fetched only from that calendar.",
     "primary": "Primary calendar",
     "syncTitle": "Synchronization",
     "syncNow": "Sync now",
@@ -487,7 +487,7 @@
     "never": "never",
     "synced": "Synced ✓",
     "autoSync": "Auto sync",
-    "autoSyncSub": "Push/pull every 5 minutes while connected.",
+    "autoSyncSub": "Automatically sync tasks with Google Calendar. Events are fetched even when this setting is off.",
     "needVault": "Pick a vault folder first (Settings → Vault).",
     "needAuth": "Connect your Google account first.",
     "authExpired": "Google connection expired. Sync is not running; disconnect and connect again.",
@@ -955,7 +955,7 @@
           "list": [
             "Your dated tasks go to the calendar as events.",
             "Events in your calendar show in the planner agenda.",
-            "If \"Auto sync\" is on, it sends and fetches every 5 minutes while connected.",
+            "When Google is connected and the Calendar module is enabled, Loomen fetches events from the selected calendar on launch and every 5 minutes while the app is open. \"Auto sync\" only controls automatic task sync with Google Calendar.",
             "The last sync time is shown in the same section.",
             "Remove the connection with \"Disconnect\"."
           ]

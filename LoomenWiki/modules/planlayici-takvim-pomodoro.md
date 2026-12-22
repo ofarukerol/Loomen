@@ -42,6 +42,16 @@ Aylık ızgara, hafta Pazartesi başlar; görevli günlerde nokta. Güne tıklam
 açar (yoksa şablondan oluşturur: `src/core/vault/dailyTemplate.ts`) ve o günün görevlerini listeler.
 Takvim ve çizelge **aynı görev verisini** okur; ayrıca eşitleme yok.
 
+Google Takvim etkinlikleri (LOM-116):
+
+- Google bağlı ve Takvim modülü açıkken Loomen, Ayarlar'da seçili Google takviminden etkinlikleri
+  açılışta ve açık kaldığı sürece her beş dakikada bir alır. Etkinlikler notlar yüklenmeden ve
+  Otomatik senkron kapalıyken de alınır.
+- Geçen ayın ilk gününden bugünden 90 gün sonrasına kadar olan etkinlikler alınır. Takvimde başka
+  bir ay açıldığında o ayın etkinlikleri de alınır.
+- Birkaç gün süren etkinlik, aylık takvimde sürdüğü her güne bir nokta koyar.
+- Yaklaşan etkinlikler listesi, bugünden itibaren 30 günlük aralıktaki bütün etkinlikleri gösterir.
+
 Google Takvim bağlıysa, etkinlik açıklamasındaki `- [ ] iş` / `[ ] iş` satırları (LOM-42) eşitlemede o
 günün listesine sanal görev olarak gelir (`src/core/gcalItems.ts`, store'da `gcalTasks`; kasaya ve
 Google'a gönderilen görevlere karışmaz). Listeden işaretleme ve başlık düzenleme açıklamanın yalnız o

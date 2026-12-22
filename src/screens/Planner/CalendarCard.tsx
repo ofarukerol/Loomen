@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { tr, enUS, ar } from "date-fns/locale";
 import { useAppStore } from "../../store/useAppStore";
+import { gcalEventNamesByDay } from "../../core/gcalWindow";
 
 const LOCALES: Record<string, typeof tr> = { tr, en: enUS, ar };
 
@@ -27,11 +28,16 @@ export function CalendarCard() {
   const activeNote = useAppStore((s) => s.activeNote);
   const goToDate = useAppStore((s) => s.goToDate);
   const gcalEvents = useAppStore((s) => s.gcalEvents);
+  const gcalConnected = useAppStore((s) => !!s.gcalTokens);
+  const gcalSetViewMonth = useAppStore((s) => s.gcalSetViewMonth);
   const weekdays = t("calendar.weekdays", { returnObjects: true }) as string[];
   const locale = LOCALES[i18n.language] ?? tr;
 
   const now = new Date();
   const [view, setView] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  useEffect(() => {
+    if (gcalConnected) gcalSetViewMonth(view);
+  }, [gcalConnected, gcalSetViewMonth, view]);
 
   const first = new Date(view.y, view.m, 1);
   const offset = (first.getDay() + 6) % 7; // Pazartesi-ilk hizalama
@@ -53,13 +59,7 @@ export function CalendarCard() {
   }
 
   // Görüntülenen ayda Google Takvim etkinliği olan günler (ayrı mavi nokta).
-  const gcalDays = new Set<number>();
-  for (const ev of gcalEvents) {
-    const d = ev.all_day ? new Date(ev.start + "T00:00:00") : new Date(ev.start);
-    if (!isNaN(d.getTime()) && d.getFullYear() === view.y && d.getMonth() === view.m) {
-      gcalDays.add(d.getDate());
-    }
-  }
+  const gcalDays = gcalEventNamesByDay(gcalEvents, view);
 
   // Açık günlük not hangi gün? (seçili vurgu)
   const am = activeNote?.match(/(\d{4})-(\d{2})-(\d{2})/);
@@ -106,7 +106,7 @@ export function CalendarCard() {
           const isSel = view.y === openY && view.m === openM && n === openD;
           const cls = "lo-cal__day" + (isSel ? " is-selected" : isToday ? " is-today" : "");
           return (
-            <button className={cls} key={n} onClick={() => void goToDate(new Date(view.y, view.m, n))}>
+            <button className={cls} key={n} title={gcalDays.get(n)?.join("\n")} onClick={() => void goToDate(new Date(view.y, view.m, n))}>
               {n}
               {(dotDays.has(n) || gcalDays.has(n)) && (
                 <span className="lo-cal__dots">

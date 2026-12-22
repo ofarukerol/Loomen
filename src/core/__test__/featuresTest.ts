@@ -149,6 +149,14 @@ const app = src("src/App.tsx");
 const autoSyncHook = src("src/hooks/useAutoSync.ts");
 check("Yedekleme kapalıyken otomatik eşitleme yok", /if \(!ghOn \|\| !ghAutoSync/.test(autoSyncHook));
 check("Takvim kapalıyken otomatik eşitleme yok", /if \(!gcalOn \|\| !gcalAutoSync/.test(app));
+const gcalPullEffect = app.match(/if \(!gcalOn \|\| !gcalConnected\) return;([\s\S]*?)\}, \[gcalOn, gcalConnected, gcalPull\]\);/)?.[1] ?? "";
+check("Takvim, otomatik eşitleme ayarından bağımsız açılışta ve beş dakikada bir okunur",
+  /^\s*void gcalPull\(\);/.test(gcalPullEffect) &&
+  gcalPullEffect.includes("setInterval(() => void gcalPull(), 5 * 60 * 1000)"));
+check("Takvim, uygulama öne gelince son okuma denemesine göre tazelenir",
+  gcalPullEffect.includes("shouldRefreshGcal(useAppStore.getState().gcalLastPullAt, Date.now())") &&
+  gcalPullEffect.includes('document.addEventListener("visibilitychange", onForeground)') &&
+  gcalPullEffect.includes('window.addEventListener("focus", onForeground)'));
 check("Şerit: alışkanlık düğmesi yalnız açıkken", /habitsOn && btn\("habits"/.test(src("src/components/Ribbon.tsx")));
 check("Telefon menüsü: Alışkanlıklar yalnız açıkken", /habitsOn && \(\s*<button className="lo-mtop__item" onClick=\{onHabits\}/.test(src("src/components/MobileTopBar.tsx")));
 check("Şerit: kütüphane düğmesi yalnız açıkken", /libraryOn && btn\("library"/.test(src("src/components/Ribbon.tsx")));

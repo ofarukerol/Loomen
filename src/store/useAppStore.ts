@@ -82,8 +82,9 @@ import {
   type GEvent,
 } from "../core/google";
 import { secretSet, secretGet, secretDelete, encodeGoogle, decodeGoogle, type SecretName } from "../core/secrets";
-import { isGcalAuthError, gcalSyncStatus, shouldSkipOrphanDelete } from "../core/gcalSyncState";
+import { isGcalAuthError, gcalStatusAfterPull, gcalSyncStatus, shouldSkipOrphanDelete } from "../core/gcalSyncState";
 import { gcalEventTasks, gcalEventIdOf, isGcalTaskFile, patchDescriptionItem } from "../core/gcalItems";
+import { gcalPullWindow, gcalTaskEvents, type GcalMonth } from "../core/gcalWindow";
 import { chatStream, cancelChat, testProvider, aiKeys } from "../core/ai/llm";
 import { newProviderId, DEFAULT_MODEL, type AiProvider, type AiMessage, type ProviderKind } from "../core/ai/types";
 import { retrieve, resetIndex, isExcluded } from "../core/ai/retrieve";
@@ -484,6 +485,7 @@ interface AppState {
   gcalLastSync: string | null; // ISO
   gcalStatus: string | null; // son durum/hata mesajı
   gcalAutoSync: boolean;
+  gcalLastPullAt: number | null;
   gcalEvents: GEvent[]; // pull edilen etkinlikler (kalıcı değil)
   /**
    * Etkinlik açıklamalarındaki `[ ]` maddeleri — sanal görevler (kalıcı değil). Listede
@@ -784,6 +786,8 @@ interface AppState {
   gcalDisconnect: () => void;
   gcalLoadCalendars: () => Promise<GCalendar[]>;
   gcalSelectCalendar: (id: string, name: string) => void;
+  gcalPull: () => Promise<void>;
+  gcalSetViewMonth: (month: GcalMonth) => void;
   gcalSync: () => Promise<void>;
   gcalSetAutoSync: (v: boolean) => void;
 
@@ -1421,20 +1425,18 @@ function taskViews(
   return { groups, unplannedTasks, counts: { yapilacak: c.yapilacak, geciken: c.geciken, planlanmamis: c.planlanmamis } };
 }
 
-/** Google Takvim çekme penceresi: bugünün başından +30 gün (yerel saat). */
-function gcalPullWindow(): { timeMin: string; timeMax: string } {
-  const now = new Date();
-  return {
-    timeMin: new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString(),
-    timeMax: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30).toISOString(),
-  };
-}
-
 /**
  * gcalEvents her yazıldığında artar. Çekme sürerken bir takvim maddesi Google'a yazılırsa
  * o çekmenin getirdiği (yazmadan önceki) liste uygulanmaz; yoksa madde eski haline döner.
  */
 let gcalEventsGen = 0;
+let gcalCalendarGen = 0;
+let gcalViewMonth: GcalMonth | null = null;
+let gcalPullInFlight: Promise<void> | null = null;
+let gcalPullQueued = false;
+/** Okumanın durum satırına en son yazdığı uyarı; okuma düzelince yalnız bu kaldırılır. */
+let gcalPullError: string | null = null;
+let gcalRefreshInFlight: { tokens: GoogleTokens; result: Promise<string | null> } | null = null;
 /** Çalışan Google eşitlemesi (LOM-117): çakışan çağrılar bunu bekler. */
 let gcalSyncInFlight: Promise<void> | null = null;
 
@@ -2516,6 +2518,21 @@ export const useAppStore = create<AppState>()(
     }
   }
 
+  function reportGcalAuthExpired() {
+    if (get().gcalStatus === "authExpired") return;
+    set({ gcalStatus: "authExpired" });
+    void notifyError(i18n.t("gcal.authExpired"));
+  }
+
+  /** Okuma ya da yetki yenileme sonucunu durum satırına işle (hata yoksa kendi uyarısını kaldırır). */
+  function reportGcalPull(e?: unknown) {
+    const error = e === undefined ? null : i18n.t("gcal.partial", { detail: errText(e) });
+    const current = get().gcalStatus;
+    const next = gcalStatusAfterPull(current, gcalPullError, error);
+    gcalPullError = error;
+    if (next !== current) set({ gcalStatus: next });
+  }
+
   /** Geçerli Google access token döndür; süresi dolduysa refresh et. Bağlantı yoksa null. */
   async function ensureGcalAccess(): Promise<string | null> {
     const s = get();
@@ -2523,37 +2540,78 @@ export const useAppStore = create<AppState>()(
     if (!tok) return null;
     const fresh = s.gcalExpiresAt != null && Date.now() < s.gcalExpiresAt - 60_000;
     if (fresh) return tok.access_token;
-    if (!tok.refresh_token) return tok.access_token; // refresh yoksa eldekiyle dene
-    try {
-      // Mobil: secret'sız PKCE refresh (platform client id ile); masaüstü: secret'lı.
-      const next = get().platformMobile
-        ? await gcal.refreshPkce(mobileClientId(get().platformOs), tok.refresh_token)
-        : await gcal.refresh(tok.refresh_token);
-      set({ gcalTokens: next, gcalExpiresAt: Date.now() + next.expires_in * 1000 });
-      return next.access_token;
-    } catch (e) {
-      if (isGcalAuthError(e)) {
-        // Refresh token ölü (invalid_grant): eski access token ile devam etmek sessiz hataya yol açar.
-        set({ gcalStatus: "authExpired" });
+    const refreshToken = tok.refresh_token;
+    if (!refreshToken) return tok.access_token; // refresh yoksa eldekiyle dene
+    if (gcalRefreshInFlight?.tokens === tok) return gcalRefreshInFlight.result;
+    const result = (async () => {
+      try {
+        // Mobil: secret'sız PKCE refresh (platform client id ile); masaüstü: secret'lı.
+        const next = get().platformMobile
+          ? await gcal.refreshPkce(mobileClientId(get().platformOs), refreshToken)
+          : await gcal.refresh(refreshToken);
+        if (get().gcalTokens !== tok) return null;
+        set({ gcalTokens: next, gcalExpiresAt: Date.now() + next.expires_in * 1000 });
+        return next.access_token;
+      } catch (e) {
+        if (get().gcalTokens !== tok) return null;
+        if (isGcalAuthError(e)) {
+          reportGcalAuthExpired();
+          return null;
+        }
+        // Geçici ağ hatasında yalnız süresi dolmamış erişim bilgisiyle devam et.
+        if (s.gcalExpiresAt != null && Date.now() < s.gcalExpiresAt) return tok.access_token;
+        reportGcalPull(e);
         return null;
       }
-      // Geçici (ağ) hata: token hâlâ geçerliyse onunla devam; süresi dolmuşsa 401'e çarpıp yetki
-      // hatası sanılmasın → null (authExpired işaretlenmez, çağıran geçici/kısmi durum gösterir).
-      const stillValid = s.gcalExpiresAt != null && Date.now() < s.gcalExpiresAt;
-      if (!stillValid) {
-        set({ gcalStatus: i18n.t("gcal.partial", { detail: errText(e) }) });
-        return null;
-      }
-      return tok.access_token;
-    }
+    })().finally(() => {
+      if (gcalRefreshInFlight?.tokens === tok) gcalRefreshInFlight = null;
+    });
+    gcalRefreshInFlight = { tokens: tok, result };
+    return result;
+  }
+
+  function gcalWindow(extraMonth?: GcalMonth) {
+    const months = gcalViewMonth ? [gcalViewMonth] : [];
+    if (extraMonth) months.push(extraMonth);
+    return gcalPullWindow(new Date(), months);
   }
 
   /** Çekilen etkinlikleri, onlardan çıkan takvim maddelerini ve liste görünümlerini birlikte yaz. */
   function applyGcalEvents(events: GEvent[]) {
     const s = get();
-    const gcalTasks = gcalEventTasks(events);
+    const gcalTasks = gcalEventTasks(gcalTaskEvents(events, new Date()));
     gcalEventsGen++;
     set({ gcalEvents: events, gcalTasks, ...taskViews(s.parsedTasks, gcalTasks, s.taskOrder) });
+  }
+
+  async function pullGcalEvents() {
+    const s = get();
+    if (!s.features.calendar || !s.gcalTokens) return;
+    const calId = s.gcalCalendarId ?? "primary";
+    const calendarGen = gcalCalendarGen;
+    const viewMonth = gcalViewMonth;
+    const isCurrent = () => calendarGen === gcalCalendarGen
+      && (get().gcalCalendarId ?? "primary") === calId
+      && get().features.calendar && !!get().gcalTokens;
+    set({ gcalLastPullAt: Date.now() });
+    try {
+      const token = await ensureGcalAccess();
+      if (!token || !isCurrent() || viewMonth !== gcalViewMonth) return;
+      const { timeMin, timeMax } = gcalWindow();
+      const gen = gcalEventsGen;
+      const events = await gcal.listEvents(token, calId, timeMin, timeMax);
+      if (!isCurrent() || viewMonth !== gcalViewMonth) return;
+      if (gen !== gcalEventsGen) {
+        gcalPullQueued = true;
+        return;
+      }
+      applyGcalEvents(events.filter((e) => !e.loomen));
+      reportGcalPull();
+    } catch (e) {
+      if (!isCurrent()) return;
+      if (isGcalAuthError(e)) reportGcalAuthExpired();
+      else reportGcalPull(e); // eldeki liste kalır, eski olabileceği ayarlarda görünür
+    }
   }
 
   /** Görevi kimliğinin parçalarıyla bul: önce kasa görevleri, sonra takvim maddeleri. */
@@ -2578,46 +2636,60 @@ export const useAppStore = create<AppState>()(
     if (!task || !eventId) return;
     const patch = makePatch(task);
     if (!patch) return;
+    const calendarGen = gcalCalendarGen;
+    const calId = get().gcalCalendarId ?? "primary";
+    const taskDate = task.due ? isoToLocalDate(task.due) : undefined;
+    const taskMonth = taskDate && { y: taskDate.getFullYear(), m: taskDate.getMonth() };
     const token = await ensureGcalAccess();
+    if (calendarGen !== gcalCalendarGen) return;
     if (!token) {
-      await notifyError(i18n.t(get().gcalStatus === "authExpired" ? "gcal.authExpired" : "gcal.needAuth"));
+      if (get().gcalStatus !== "authExpired") await notifyError(i18n.t("gcal.needAuth"));
       return;
     }
-    const calId = get().gcalCalendarId ?? "primary";
     // Yazmadan önce Google'daki GÜNCEL açıklama alınır: PATCH açıklamanın tamamını gönderir;
     // bellekteki (en çok 5 dk eski) kopyadan yazılsaydı arada telefondan yapılan değişiklik silinirdi.
     let events: GEvent[];
     try {
-      const { timeMin, timeMax } = gcalPullWindow();
+      const { timeMin, timeMax } = gcalWindow(taskMonth);
       events = (await gcal.listEvents(token, calId, timeMin, timeMax)).filter((e) => !e.loomen);
     } catch (e) {
+      if (calendarGen !== gcalCalendarGen) return;
       if (isGcalAuthError(e)) set({ gcalStatus: "authExpired" });
       await notifyError(i18n.t("errors.gcalItem", { detail: errText(e) }));
       return;
     }
+    if (calendarGen !== gcalCalendarGen) return;
     const ev = events.find((e) => e.id === eventId);
+    // Açık ay değişmiş olabilir. Yalnız bu etkinliği güncelle, diğer günlerin listesini koru.
+    const applyItem = (event?: GEvent) => {
+      if (calendarGen !== gcalCalendarGen) return;
+      applyGcalEvents(get().gcalEvents.flatMap((current) =>
+        current.id === eventId ? (event ? [event] : []) : [current],
+      ));
+    };
     const desc = ev?.description ?? "";
     const next = ev
       ? patchDescriptionItem(desc, line, patch, { text: task.description, done: task.done })
       : null;
     if (!ev || next === null) {
       // Madde arada Google'da değişmiş (ya da etkinlik yok): yanlış satıra yazma, güncel hali göster.
-      applyGcalEvents(events);
+      applyItem(ev);
       await notifyError(i18n.t("errors.taskStale"));
       return;
     }
     if (next === desc) {
-      applyGcalEvents(events);
+      applyItem(ev);
       return;
     }
     try {
       await gcal.upsertEvent(token, calId, ev.id, { description: next });
     } catch (e) {
+      if (calendarGen !== gcalCalendarGen) return;
       if (isGcalAuthError(e)) set({ gcalStatus: "authExpired" });
       await notifyError(i18n.t("errors.gcalItem", { detail: errText(e) }));
       return;
     }
-    applyGcalEvents(events.map((e) => (e.id === ev.id ? { ...e, description: next } : e)));
+    applyItem({ ...ev, description: next });
   }
 
   return {
@@ -2697,6 +2769,7 @@ export const useAppStore = create<AppState>()(
     gcalLastSync: null,
     gcalStatus: null,
     gcalAutoSync: false,
+    gcalLastPullAt: null,
     gcalEvents: [],
     gcalTasks: [],
     gcalMap: {},
@@ -4430,12 +4503,16 @@ export const useAppStore = create<AppState>()(
       }
     },
     gcalDisconnect: () => {
+      gcalCalendarGen++;
+      gcalViewMonth = null;
+      gcalPullQueued = false;
       set({
         gcalTokens: null,
         gcalExpiresAt: null,
         gcalUser: null,
         gcalCalendarId: null,
         gcalCalendarName: null,
+        gcalLastPullAt: null,
         gcalStatus: null,
       });
       applyGcalEvents([]);
@@ -4445,17 +4522,48 @@ export const useAppStore = create<AppState>()(
       if (!token) return [];
       return gcal.listCalendars(token);
     },
-    gcalSelectCalendar: (id, name) => set({ gcalCalendarId: id, gcalCalendarName: name }),
+    gcalSelectCalendar: (id, name) => {
+      const changed = id !== (get().gcalCalendarId ?? "primary");
+      if (changed) gcalCalendarGen++;
+      set({ gcalCalendarId: id, gcalCalendarName: name });
+      if (changed) {
+        applyGcalEvents([]);
+        gcalPullQueued = true;
+      }
+      void get().gcalPull();
+    },
+    gcalSetViewMonth: (month) => {
+      if (gcalViewMonth?.y === month.y && gcalViewMonth.m === month.m) return;
+      gcalViewMonth = month;
+      gcalPullQueued = true;
+      void get().gcalPull();
+    },
+    gcalPull: () => {
+      if (gcalPullInFlight) {
+        if (get().gcalLastPullAt === null) gcalPullQueued = true;
+        return gcalPullInFlight;
+      }
+      gcalPullInFlight = Promise.resolve().then(async () => {
+        try {
+          do {
+            gcalPullQueued = false;
+            await pullGcalEvents();
+          } while (gcalPullQueued);
+        } finally {
+          gcalPullInFlight = null;
+        }
+      });
+      return gcalPullInFlight;
+    },
     gcalSync: () => {
       // Çakışan çağrılar (aralık, bağlanma, açılış) birlikte koşmaz: çalışan sözü paylaşılır.
       if (gcalSyncInFlight) return gcalSyncInFlight;
       gcalSyncInFlight = (async () => {
-        const prevStatus = get().gcalStatus;
+        const calendarGen = gcalCalendarGen;
         const token = await ensureGcalAccess();
+        if (calendarGen !== gcalCalendarGen) return;
         if (!token) {
-          if (get().gcalStatus === "authExpired") {
-            if (prevStatus !== "authExpired") await notifyError(i18n.t("gcal.authExpired"));
-          } else if (!get().gcalTokens) {
+          if (!get().gcalTokens) {
             set({ gcalStatus: "needAuth" });
           }
           return;
@@ -4469,7 +4577,7 @@ export const useAppStore = create<AppState>()(
         // Görevler bu kasa için okunmadan çalışma: parsedTasks boşken yetim-silme bütün etkinlikleri silerdi.
         if (tasksLoadedBackend !== backend) return;
         const calId = s0.gcalCalendarId ?? "primary";
-        set({ gcalSyncing: true, gcalStatus: null });
+        set((s) => ({ gcalSyncing: true, gcalStatus: s.gcalStatus === "authExpired" ? s.gcalStatus : null }));
         try {
           const tz = localTimeZone();
           // PUSH: tarihli + tamamlanmamış görevler → etkinlik (oluştur/güncelle).
@@ -4533,12 +4641,13 @@ export const useAppStore = create<AppState>()(
               }
             }
           }
-          // PULL: bugünden +30 gün etkinlikleri çek (kendi görevlerimizi hariç tut).
-          const { timeMin, timeMax } = gcalPullWindow();
+          // PULL: normal aralığı ve açık ayı çek (kendi görevlerimizi hariç tut).
+          const viewMonth = gcalViewMonth;
+          const { timeMin, timeMax } = gcalWindow();
           const gen = gcalEventsGen;
           let events: GEvent[] | null = null;
           let pullError: string | null = null;
-          if (!authAbort) {
+          if (!authAbort && calendarGen === gcalCalendarGen) {
             try {
               events = (await gcal.listEvents(token, calId, timeMin, timeMax)).filter((e) => !e.loomen);
             } catch (e) {
@@ -4552,18 +4661,22 @@ export const useAppStore = create<AppState>()(
             firstPushError,
             pullError,
           });
+          const currentCalendar = calendarGen === gcalCalendarGen;
+          const status = res.code === "partial" ? i18n.t("gcal.partial", { detail: res.detail ?? "" }) : res.code;
           set((s) => ({
             gcalSyncing: false,
-            ...(res.code === "synced" ? { gcalLastSync: new Date().toISOString() } : {}),
-            gcalStatus: res.code === "partial" ? i18n.t("gcal.partial", { detail: res.detail ?? "" }) : res.code,
+            ...(currentCalendar && res.code === "synced" && { gcalLastSync: new Date().toISOString() }),
+            ...(currentCalendar && res.code !== "authExpired" && { gcalStatus: status }),
             gcalMap: { ...s.gcalMap, [vault]: nextMap },
           }));
-          if (res.code === "authExpired" && prevStatus !== "authExpired")
-            await notifyError(i18n.t("gcal.authExpired"));
+          if (calendarGen !== gcalCalendarGen) return;
+          if (res.code === "authExpired") reportGcalAuthExpired();
+          // Yalnız okuma başarısızsa uyarıyı sonraki başarılı okuma kaldırabilsin.
+          if (res.code === "partial" && pushFailed === 0) gcalPullError = status;
           // Çekme sürerken bir madde Google'a yazıldıysa bu (daha eski) liste uygulanmaz.
-          if (events && gen === gcalEventsGen) applyGcalEvents(events);
+          if (events && gen === gcalEventsGen && viewMonth === gcalViewMonth) applyGcalEvents(events);
         } catch (e) {
-          set({ gcalSyncing: false, gcalStatus: String(e) });
+          set({ gcalSyncing: false, ...(calendarGen === gcalCalendarGen && { gcalStatus: String(e) }) });
         }
       })().finally(() => {
         gcalSyncInFlight = null;

@@ -500,7 +500,7 @@
     "noClientId": "Google OAuth client ayarlı değil (VITE_GOOGLE_CLIENT_ID / _SECRET).",
     "disconnect": "Bağlantıyı kes",
     "calendar": "Takvim",
-    "calendarSub": "Görevlerin gönderileceği ve etkinliklerin çekileceği takvim.",
+    "calendarSub": "Görevler seçili takvime gönderilir. Etkinlikler yalnızca bu takvimden alınır.",
     "primary": "Birincil takvim",
     "syncTitle": "Senkronizasyon",
     "syncNow": "Şimdi senkronize et",
@@ -509,7 +509,7 @@
     "never": "hiç",
     "synced": "Senkronize edildi ✓",
     "autoSync": "Otomatik senkron",
-    "autoSyncSub": "Bağlıyken her 5 dakikada bir gönder/çek.",
+    "autoSyncSub": "Açıksa görevler Google Takvim ile otomatik eşitlenir. Bu ayar kapalıyken de etkinlikler alınır.",
     "needVault": "Önce bir kasa klasörü seç (Ayarlar → Kasa).",
     "needAuth": "Önce Google hesabını bağla.",
     "authExpired": "Google bağlantısı koptu. Eşitleme yapılamıyor; çıkış yapıp yeniden bağlan.",
@@ -977,7 +977,7 @@
           "list": [
             "Tarihli görevlerin takvime etkinlik olarak gider.",
             "Takvimdeki etkinliklerin Planlayıcı ajandasında görünür.",
-            "\"Otomatik senkron\" açıksa bağlıyken her 5 dakikada bir gönderir ve çeker.",
+            "Google bağlı ve Takvim modülü açıkken Loomen, seçili takvimdeki etkinlikleri açılışta ve açık kaldığı sürece her 5 dakikada bir alır. \"Otomatik senkron\" ayarı yalnızca görevlerin Google Takvim ile otomatik eşitlenmesini yönetir.",
             "Son senkron zamanı aynı bölümde yazar.",
             "Bağlantıyı \"Bağlantıyı kes\" ile kaldırırsın."
           ]

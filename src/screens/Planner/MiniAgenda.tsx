@@ -4,6 +4,7 @@ import { Maximize2, Minimize2, FileText, GripVertical, CalendarDays, CalendarChe
 import { useAppStore, useFocusCounts } from "../../store/useAppStore";
 import type { GroupKind, Task } from "../../data/sampleVault";
 import type { GEvent } from "../../core/google";
+import { gcalUpcomingEvents } from "../../core/gcalWindow";
 import { StatCards, type TaskFilter } from "./StatCards";
 import { miniAgendaSections, type AgendaSection } from "../../core/vault/agendaView";
 import { QuickAdd } from "./QuickAdd";
@@ -184,14 +185,15 @@ export function MiniAgenda() {
   sectionRows(["today"]);
 
   // Google Takvim etkinlikleri (salt okunur) — yalnızca "yapılacak" görünümünde, bugünün işlerinin altında.
-  if (filter === "yapilacak" && gcalEvents.length > 0) {
+  const upcomingEvents = filter === "yapilacak" ? gcalUpcomingEvents(gcalEvents, new Date()) : [];
+  if (upcomingEvents.length > 0) {
     rows.push(
       <div className="lo-mini__date lo-mini__date--gcal" key="gcal-h">
         <CalendarDays size={11} strokeWidth={2} />
         {t("gcal.agendaTitle")}
       </div>
     );
-    for (const ev of gcalEvents.slice(0, 20)) {
+    for (const ev of upcomingEvents) {
       rows.push(
         <div className="lo-mini__row lo-mini__row--event" key={"gc" + ev.id}>
           <span className="lo-mini__evdot" aria-hidden />

@@ -24,6 +24,16 @@ export function gcalSyncStatus(r: GcalSyncResult): { code: GcalSyncCode; detail?
   return { code: "synced" };
 }
 
+/**
+ * Takvim okuması bitince gösterilecek durum. Okuma yalnız kendi yazdığı uyarıyı değiştirir ve
+ * kaldırır; eşitlemenin (yazmanın) uyarısına dokunmaz. `error` null ise okuma başarılıdır.
+ */
+export function gcalStatusAfterPull(current: string | null, ownError: string | null, error: string | null): string | null {
+  const own = current !== null && current === ownError;
+  if (error === null) return own || current === "authExpired" ? null : current;
+  return own || current === null || current === "synced" ? error : current;
+}
+
 /** İstenen görev yokken eski eşleme doluysa yetim silme yapılmaz (okuma boş kaldıysa hepsini silmesin). */
 export function shouldSkipOrphanDelete(desiredCount: number, prevCount: number): boolean {
   return desiredCount === 0 && prevCount > 0;

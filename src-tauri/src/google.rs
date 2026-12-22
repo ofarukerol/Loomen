@@ -20,6 +20,9 @@ const CAL_API: &str = "https://www.googleapis.com/calendar/v3";
 const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL: &str = "https://oauth2.googleapis.com/token";
 const LOGIN_TIMEOUT_SECS: u64 = 300; // kullanıcının tarayıcıda onaylaması için süre
+/// Yanıt vermeyen sunucu sonraki okumaları süresiz bekletmesin. Yalnız okuma ve yetki yenilemede:
+/// yazmada süre dolarsa Google işlemi yapmış olabilir, yeniden deneme etkinliği ikiler.
+const READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// HTTP istemcisi. Kurulum başarısız olabilir (TLS kökleri okunamazsa); panik yerine
 /// hata döner, çağıran komut bunu arayüze mesaj olarak iletir.
@@ -300,6 +303,7 @@ pub async fn google_refresh_pkce(
             ("refresh_token", refresh_token.as_str()),
             ("grant_type", "refresh_token"),
         ])
+        .timeout(READ_TIMEOUT)
         .send()
         .await
         .map_err(|e| e.to_string())?;
@@ -330,6 +334,7 @@ pub async fn google_refresh(
             ("refresh_token", refresh_token.as_str()),
             ("grant_type", "refresh_token"),
         ])
+        .timeout(READ_TIMEOUT)
         .send()
         .await
         .map_err(|e| e.to_string())?;
@@ -451,6 +456,20 @@ fn gevent_from_json(e: &Value) -> GEvent {
     }
 }
 
+fn gevent_page_from_json(page: &Value) -> (Vec<GEvent>, Option<&str>) {
+    let events = page["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|e| e["status"].as_str() != Some("cancelled"))
+        .map(gevent_from_json)
+        .collect();
+    let next_page_token = page["nextPageToken"]
+        .as_str()
+        .filter(|token| !token.is_empty());
+    (events, next_page_token)
+}
+
 #[tauri::command]
 pub async fn google_list_events(
     access_token: String,
@@ -458,33 +477,48 @@ pub async fn google_list_events(
     time_min: String,
     time_max: String,
 ) -> Result<Vec<GEvent>, String> {
-    let url = reqwest::Url::parse_with_params(
-        &format!("{CAL_API}/calendars/{}/events", urlencode_path(&calendar_id)),
+    // Google'ın sayfa başına üst sınırı 2500'dür; 10 sayfa 25.000 etkinlik eder.
+    const MAX_PAGES: usize = 10;
+    let base_url = reqwest::Url::parse_with_params(
+        &format!(
+            "{CAL_API}/calendars/{}/events",
+            urlencode_path(&calendar_id)
+        ),
         &[
             ("singleEvents", "true"),
             ("orderBy", "startTime"),
-            ("maxResults", "250"),
+            ("maxResults", "2500"),
             ("timeMin", time_min.as_str()),
             ("timeMax", time_max.as_str()),
         ],
     )
     .map_err(|e| e.to_string())?;
-    let res = http()?
-        .get(url)
-        .bearer_auth(&access_token)
-        .send()
-        .await
-        .map_err(|e| e.to_string())?;
-    if !res.status().is_success() {
-        return Err(format!("Etkinlik listesi hatası: {}", res.status()));
+    let client = http()?;
+    let mut events = Vec::new();
+    let mut url = base_url.clone();
+    for _ in 0..MAX_PAGES {
+        let res = client
+            .get(url)
+            .bearer_auth(&access_token)
+            .timeout(READ_TIMEOUT)
+            .send()
+            .await
+            .map_err(|e| e.to_string())?;
+        if !res.status().is_success() {
+            return Err(format!("Etkinlik listesi hatası: {}", res.status()));
+        }
+        let page: Value = res.json().await.map_err(|e| e.to_string())?;
+        let (page_events, next_page_token) = gevent_page_from_json(&page);
+        events.extend(page_events);
+        let Some(token) = next_page_token else {
+            return Ok(events);
+        };
+        url = base_url.clone();
+        url.query_pairs_mut().append_pair("pageToken", token);
     }
-    let v: Value = res.json().await.map_err(|e| e.to_string())?;
-    let items = v["items"].as_array().cloned().unwrap_or_default();
-    Ok(items
-        .iter()
-        .filter(|e| e["status"].as_str() != Some("cancelled"))
-        .map(gevent_from_json)
-        .collect())
+    // Sınır aşılırsa bütün takvimi boş göstermek yerine okunan kısım (başlangıcı en erken olanlar) döner.
+    eprintln!("[gcal] etkinlik listesi {MAX_PAGES} sayfada bitmedi; ilk {} etkinlik gösteriliyor", events.len());
+    Ok(events)
 }
 
 // ---------- Etkinlik yazma (push) ----------
@@ -568,6 +602,36 @@ pub async fn google_delete_event(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn gevent_page_skips_cancelled_events() {
+        let page = json!({
+            "items": [
+                { "id": "cancelled", "status": "cancelled" },
+                { "id": "confirmed", "status": "confirmed" },
+            ],
+        });
+        let (events, next_page_token) = gevent_page_from_json(&page);
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].id, "confirmed");
+        assert_eq!(next_page_token, None);
+    }
+
+    #[test]
+    fn gevent_page_keeps_next_page_token_when_items_are_empty() {
+        let page = json!({ "items": [], "nextPageToken": "next+/=" });
+        let (events, next_page_token) = gevent_page_from_json(&page);
+        assert!(events.is_empty());
+        assert_eq!(next_page_token, Some("next+/="));
+    }
+
+    #[test]
+    fn gevent_page_handles_empty_last_page() {
+        let page = json!({ "nextPageToken": "" });
+        let (events, next_page_token) = gevent_page_from_json(&page);
+        assert!(events.is_empty());
+        assert_eq!(next_page_token, None);
+    }
 
     #[test]
     fn gevent_all_day_with_description() {

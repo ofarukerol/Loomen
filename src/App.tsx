@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore, ACCENTS, pullPomoFromVault } from "./store/useAppStore";
 import { applyDir } from "./i18n";
+import { shouldRefreshGcal } from "./core/gcalWindow";
 import { useIsMobile } from "./hooks/useIsMobile";
 import { Ribbon } from "./components/Ribbon";
 import { TopBar } from "./components/TopBar";
@@ -72,6 +73,8 @@ export default function App() {
   const gcalOn = useAppStore((s) => s.features.calendar);
   const gcalTokens = useAppStore((s) => s.gcalTokens);
   const gcalSync = useAppStore((s) => s.gcalSync);
+  const gcalConnected = !!gcalTokens;
+  const gcalPull = useAppStore((s) => s.gcalPull);
   const pomoRunning = useAppStore((s) => s.pomoRunning);
   const tickPomo = useAppStore((s) => s.tickPomo);
   const pomoBreakRunning = useAppStore((s) => s.pomoBreakRunning);
@@ -165,6 +168,23 @@ export default function App() {
     const id = setInterval(() => void gcalSync(), 5 * 60 * 1000);
     return () => clearInterval(id);
   }, [gcalOn, gcalAutoSync, gcalTokens, gcalSync]);
+
+  useEffect(() => {
+    if (!gcalOn || !gcalConnected) return;
+    void gcalPull();
+    const id = setInterval(() => void gcalPull(), 5 * 60 * 1000);
+    const onForeground = () => {
+      if (document.visibilityState !== "visible") return;
+      if (shouldRefreshGcal(useAppStore.getState().gcalLastPullAt, Date.now())) void gcalPull();
+    };
+    document.addEventListener("visibilitychange", onForeground);
+    window.addEventListener("focus", onForeground);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onForeground);
+      window.removeEventListener("focus", onForeground);
+    };
+  }, [gcalOn, gcalConnected, gcalPull]);
 
   // Dil değişince i18next + <html dir> güncelle (RTL).
   useEffect(() => {
