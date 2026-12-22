@@ -48,7 +48,7 @@ Google Takvim etkinlikleri Loomen'e eksik geliyor: etkinlikler yalnız otomatik 
 
 Testler KALDI; iş doğrulanmadı.
 
-> 86 test dosyasının tamamı ve 5 Google Takvim Rust testi geçti. İki tip denetimi de geçti. `npx tsc --noEmit -p tsconfig.json` çıktı vermeden 0 koduyla tamamlandı. K4 açık kaldı. Google 11. sayfayı bildirirse Loomen etkinlik listesini alamıyor. Gerçek Google hesabıyla kontrol edilmedi. Canlı doğrulama insana kaldı. Kokpit: `gecti=true` ama özet bir kontrolün koşmadığını söylüyor: "Gerçek Google hes
+> İş yarıda durduruldu; testler koşmadı.
 
 ## Kanıt
 
