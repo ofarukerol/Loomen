@@ -3,7 +3,7 @@ name: LOM-121 — Dil Stüdyosu — sesli İngilizce diyalog ve Anki tekrar ente
 description: Dil Stüdyosu'nun ilk aşaması için mevcut tekrar altyapısıyla uyumlu veri modeli, üç seviyeli tekrarsız Anki aktarımı, sesli diyalog akışı ve taklit sağlayıcı çekirdek katmanda kurulup hedefli testlerle doğrulanacak.
 type: project
 proje: loomen
-kaynak: kart LOM-121 · dal fix/LOM-121 · Loomen@a074936fe8d41edc82f0e6541ab63cdba05590fb · test koşusu 913a2378-58e4-43aa-99d7-f4ac4b5fca3b (Excalibur)
+kaynak: kart LOM-121 · dal fix/LOM-121 · Loomen@fe0acc411bf1ab6ab542188ef519d4a376dfe515 · test koşusu 1206fe5c-b5cf-4d0c-9e52-7bf599aebf2b (Excalibur)
 guven: dogrulandi
 durum: test_gecti
 dogrulama_tarihi: 2026-12-28
@@ -49,8 +49,8 @@ Testler geçti.
 ## Kanıt
 
 - Dal: `fix/LOM-121`
-- Commit: `Loomen@a074936fe8d41edc82f0e6541ab63cdba05590fb`
-- Test koşusu: `913a2378-58e4-43aa-99d7-f4ac4b5fca3b` (Excalibur)
+- Commit: `Loomen@fe0acc411bf1ab6ab542188ef519d4a376dfe515`
+- Test koşusu: `1206fe5c-b5cf-4d0c-9e52-7bf599aebf2b` (Excalibur)
 
 ## Durum
 
