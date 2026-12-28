@@ -1,54 +1,46 @@
 ---
 name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
-description: Testler kaldı: fix/LOM-122 dalındaki on dört dosyalık Dil Stüdyosu çekirdeğini ve sıfır ağ kanıtı betiklerini güncel ana dala karşı denetleyip eksiksiz test, derleme ve bağımsız incelemeyle doğrula.
+description: fix/LOM-122 dalındaki yalnız üç ağ kanıtı betiğini Node 26 yerleşik ağ reddi ve eksiksiz derleme grafiği denetimiyle sıkılaştır; diğer on bir dosyayı koruyup on dört dosyalık farkı dört komut ve bağımsız incelemeyle doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · commit yok · test koşusu dbe89e14-7a94-46e2-87d0-05085adb5ef6 (Lenovo)
-guven: iddia
-durum: gelistirildi
+kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@32d0c9b727fcd4e1c67249ea78b68e1a1089d806 · test koşusu 0f89bf3f-7e2d-442a-bae7-2e4f761040e3 (Excalibur)
+guven: dogrulandi
+durum: test_gecti
+dogrulama_tarihi: 2026-12-28
 ---
 
 # LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
 
 ## Ne yapıldı
 
-fix/LOM-122 dalındaki on dört dosyalık Dil Stüdyosu çekirdeğini ve sıfır ağ kanıtı betiklerini güncel ana dala karşı denetleyip eksiksiz test, derleme ve bağımsız incelemeyle doğrula.
+fix/LOM-122 dalındaki yalnız üç ağ kanıtı betiğini Node 26 yerleşik ağ reddi ve eksiksiz derleme grafiği denetimiyle sıkılaştır; diğer on bir dosyayı koruyup on dört dosyalık farkı dört komut ve bağımsız incelemeyle doğrula.
 
 ## Adımlar
 
-- fix/LOM-122 dalındaki on dört dosyalık hazır adayı güncel ana dal farkıyla birlikte eksiksiz oku; gerçek ses sağlayıcısı, dış ağ bağlantısı, ilgisiz değişiklik veya yapay zeka imzası bulunmadığını doğrula.
-- Dil Stüdyosu çekirdek akışını ve Anki aktarımını denetle: 15 dakikalık ayarlanabilir ders, gizli İngilizce metin başlangıcı, anlaşılmadığında Türkçe açıklama ve yavaş sesli tekrar, kısa dilbilgisi-telaffuz düzeltmesi, yeni turda hedef kelime seçiminin kelime atlamaması, kısa derslerde ertesi gün süre uyarlamasının taşmaması, takibe alınan kelimelerin mevcut tekrar listelerine tekrarsız eklenmesi ve 1.898 kelimelik Anki aktarımının üç seviyeye tekrarsız ayrılması; hata veya eksik görülürse yalnız bu on dört dosya içinde düzelt.
-- Kasa güvenliği ve sıfır ağ kanıtını doğrula: kullanıcı notlarına hiç yazılmadığını, bozuk dosya korumalarının çalıştığını ve ağ koruma betiklerinin çalışma anında tüm ağ girişimlerini engellediğini kontrol et; gerekirse yalnız ilgili koruma veya test dosyasını sıkılaştır.
-- Depo kökünde tip kontrolü, tüm otomatik testler ve uygulama derlemesini çalıştır; on dört dosyalık kapsamın tamamının hatasız geçtiğini ve kapsam dışı değişiklik olmadığını kanıtla.
+- fix/LOM-122 dalındaki yalnız üç ağ kanıtı betiğini (scripts/language-network-guard.mjs, scripts/language-network-proof.mjs ve scripts/language-network-proof.test.mjs) oku; diğer on bir dosyanın ve mevcut ürün davranışının hiç değiştirilmeyeceğini doğrula.
+- Ağ koruma betiğindeki eski Node sürümleri için taklit ağ engeli yedeğini kaldır; yerleşik ağ izin desteği yoksa testin doğrudan başarısız olmasını sağla. Gerçek Node 26 ortamında hiçbir ağ kancası kurulmadan yerel loopback TCP ve DNS Resolver sınamalarının ERR_ACCESS_DENIED ile reddedildiğini, global fetch ve WebSocket denemelerinin yakalanmaya devam ettiğini doğrula.
+- Ağ kanıtı betiğindeki esbuild metafile doğrulamasını sıkılaştır: tam 20 yerel girdi düğümünün girişten erişilebilirliğini, tüm girdi ve çıktı imports dizilerini ve gerçek çözülmüş kenarları zorunlu kıl; eksik, bozuk, dış veya bağlantısız veriyi reddet. Çıktı girdi bilgisinin geçerli olmasını, ders testi çıktısında gerçek mockProvider bytesInOutput değerinin sıfırdan büyük olmasını ve Anki testinde kullanılmayan sağlayıcının elenmesinin geçerli sayılmasını sağla.
+- Ağ kanıtı test dosyasına bağlantısız, eksik, sıfır boyutlu ve bozuk çıktı senaryolarını yakalayan olumsuz testleri ekle; eski Node sürümü için hiçbir güvenlik gevşetmesi yapma.
+- Depo kökünde tip kontrolü, tüm testler, derleme ve temel dala göre değişen dosya listesi komutlarını çalıştır; yalnız üç ağ kanıtı betiğinin güncellendiğini, diğer on bir dosyanın değişmediğini ve toplam on dört dosyalık farkın bağımsız incelemeye hazır olduğunu kanıtla.
 
 ## Dokunulan dosyalar
 
-- `Loomen/LoomenWiki/modules/dil-studyosu.md`
 - `Loomen/scripts/language-network-guard.mjs`
 - `Loomen/scripts/language-network-proof.mjs`
 - `Loomen/scripts/language-network-proof.test.mjs`
-- `Loomen/scripts/run-tests.mjs`
-- `Loomen/src/core/__test__/languageAnkiTest.ts`
-- `Loomen/src/core/__test__/languageSessionTest.ts`
-- `Loomen/src/core/language/anki.ts`
-- `Loomen/src/core/language/index.ts`
-- `Loomen/src/core/language/mockProvider.ts`
-- `Loomen/src/core/language/provider.ts`
-- `Loomen/src/core/language/session.ts`
-- `Loomen/src/core/language/store.ts`
-- `Loomen/src/core/language/types.ts`
 
 ## Test
 
-Testler KALDI; iş doğrulanmadı.
+Testler geçti.
 
-> İş yarıda durduruldu; testler koşmadı.
+> Kokpit zorunlu test komutlarını ajan açmadan doğrudan koştu; hepsi geçti. npm run typecheck: geçti; npm test: geçti; npm run build: geçti; git diff --name-only refs/kokpit/temel HEAD: geçti
 
 ## Kanıt
 
 - Dal: `fix/LOM-122`
-- Test koşusu: `dbe89e14-7a94-46e2-87d0-05085adb5ef6` (Lenovo)
+- Commit: `Loomen@32d0c9b727fcd4e1c67249ea78b68e1a1089d806`
+- Test koşusu: `0f89bf3f-7e2d-442a-bae7-2e4f761040e3` (Excalibur)
 
 ## Durum
 
-Dalda geliştirildi; testten GEÇMEDİ. Bitmiş iş gibi kullanma.
+Dalda geliştirildi ve testten geçti. `main`'e birleştirilmedi, kullanıcıya yayınlanmadı.
