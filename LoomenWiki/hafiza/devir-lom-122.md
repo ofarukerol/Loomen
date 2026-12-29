@@ -1,31 +1,31 @@
 ---
 name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
-description: fix/LOM-122 dalındaki yalnız üç ağ kanıtı betiğini Node 26 yerleşik ağ reddi ve eksiksiz derleme grafiği denetimiyle sıkılaştır; diğer on bir dosyayı koruyup on dört dosyalık farkı dört komut ve bağımsız incelemeyle doğrula.
+description: fix/LOM-122 dalındaki iki ağ kanıtı test betiğinde kenar türü ve çıktı boyut denetimini sıkılaştırıp regresyon testlerini ekle; diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@32d0c9b727fcd4e1c67249ea78b68e1a1089d806 · test koşusu 0f89bf3f-7e2d-442a-bae7-2e4f761040e3 (Excalibur)
+kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@06aceb053a45ce872fc04da2e58e6b6b2152a6bf · test koşusu 1973cab7-9134-4141-b108-05b5e2450a7a (Excalibur)
 guven: dogrulandi
 durum: test_gecti
-dogrulama_tarihi: 2026-12-28
+dogrulama_tarihi: 2026-12-29
 ---
 
 # LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
 
 ## Ne yapıldı
 
-fix/LOM-122 dalındaki yalnız üç ağ kanıtı betiğini Node 26 yerleşik ağ reddi ve eksiksiz derleme grafiği denetimiyle sıkılaştır; diğer on bir dosyayı koruyup on dört dosyalık farkı dört komut ve bağımsız incelemeyle doğrula.
+fix/LOM-122 dalındaki iki ağ kanıtı test betiğinde kenar türü ve çıktı boyut denetimini sıkılaştırıp regresyon testlerini ekle; diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
 
 ## Adımlar
 
-- fix/LOM-122 dalındaki yalnız üç ağ kanıtı betiğini (scripts/language-network-guard.mjs, scripts/language-network-proof.mjs ve scripts/language-network-proof.test.mjs) oku; diğer on bir dosyanın ve mevcut ürün davranışının hiç değiştirilmeyeceğini doğrula.
-- Ağ koruma betiğindeki eski Node sürümleri için taklit ağ engeli yedeğini kaldır; yerleşik ağ izin desteği yoksa testin doğrudan başarısız olmasını sağla. Gerçek Node 26 ortamında hiçbir ağ kancası kurulmadan yerel loopback TCP ve DNS Resolver sınamalarının ERR_ACCESS_DENIED ile reddedildiğini, global fetch ve WebSocket denemelerinin yakalanmaya devam ettiğini doğrula.
-- Ağ kanıtı betiğindeki esbuild metafile doğrulamasını sıkılaştır: tam 20 yerel girdi düğümünün girişten erişilebilirliğini, tüm girdi ve çıktı imports dizilerini ve gerçek çözülmüş kenarları zorunlu kıl; eksik, bozuk, dış veya bağlantısız veriyi reddet. Çıktı girdi bilgisinin geçerli olmasını, ders testi çıktısında gerçek mockProvider bytesInOutput değerinin sıfırdan büyük olmasını ve Anki testinde kullanılmayan sağlayıcının elenmesinin geçerli sayılmasını sağla.
-- Ağ kanıtı test dosyasına bağlantısız, eksik, sıfır boyutlu ve bozuk çıktı senaryolarını yakalayan olumsuz testleri ekle; eski Node sürümü için hiçbir güvenlik gevşetmesi yapma.
-- Depo kökünde tip kontrolü, tüm testler, derleme ve temel dala göre değişen dosya listesi komutlarını çalıştır; yalnız üç ağ kanıtı betiğinin güncellendiğini, diğer on bir dosyanın değişmediğini ve toplam on dört dosyalık farkın bağımsız incelemeye hazır olduğunu kanıtla.
+- fix/LOM-122 dalındaki yalnızca iki kanıt betiğini (Loomen/scripts/language-network-proof.mjs ve Loomen/scripts/language-network-proof.test.mjs) oku; ağ koruma betiği ve önceki on bir ürün dosyası dahil diğer on iki dosyanın hiç değiştirilmeyeceğini doğrula.
+- Loomen/scripts/language-network-proof.mjs dosyasında her giriş grafiği kenarı için kind alanını zorunlu kıl ve yalnızca esbuild'in gerçek statik import-statement değerini kabul et; eksik, boş, keyfi ya da çözülmemiş kenar türlerini reddet.
+- Loomen/scripts/language-network-proof.mjs dosyasında çıktı boyutu ve dosya katkısı denetimini sıkılaştır: output.bytes pozitif güvenli tamsayı, her bytesInOutput negatif olmayan güvenli tamsayı olmalı; güvenli tamsayı toplamı taşmamalı ve output.bytes sınırını aşmamalı; kesirli, geçersiz sayı, negatif, taşan veya toplamı aşan kayıtları reddet.
+- Loomen/scripts/language-network-proof.mjs dosyasında mevcut yirmi yerel dosyanın girişten erişilebilirliği, ders testi çıktısında pozitif taklit sağlayıcı boyutu ve Anki testinde kullanılmayan sağlayıcının elenmesi denetimlerinin bozulmadan korunduğunu doğrula; eski Node yedeği veya gerçek ağ çağrısı ekleme.
+- Loomen/scripts/language-network-proof.test.mjs dosyasına eksik, boş, keyfi ve çözülmemiş kenar türlerini; ayrıca kesirli, geçersiz sayı, negatif, sıfır, güvenli tamsayı sınırını aşan ve toplamı output.bytes üstüne çıkan bozuk boyut kayıtlarını yakalayan regresyon testlerini ekle.
+- Güncel Excalibur Node 26 test ortamında önceki sonuçları yeniden kullanmadan dört zorunlu komutu (npm run typecheck, npm test, npm run build, git diff --name-only refs/kokpit/temel HEAD) çalıştır; yalnızca iki kanıt dosyasının güncellendiğini, toplam on dört dosyalık adayın korunduğunu ve tüm bağımsız inceleme parçalarına hazır olduğunu doğrula.
 
 ## Dokunulan dosyalar
 
-- `Loomen/scripts/language-network-guard.mjs`
 - `Loomen/scripts/language-network-proof.mjs`
 - `Loomen/scripts/language-network-proof.test.mjs`
 
@@ -38,8 +38,8 @@ Testler geçti.
 ## Kanıt
 
 - Dal: `fix/LOM-122`
-- Commit: `Loomen@32d0c9b727fcd4e1c67249ea78b68e1a1089d806`
-- Test koşusu: `0f89bf3f-7e2d-442a-bae7-2e4f761040e3` (Excalibur)
+- Commit: `Loomen@06aceb053a45ce872fc04da2e58e6b6b2152a6bf`
+- Test koşusu: `1973cab7-9134-4141-b108-05b5e2450a7a` (Excalibur)
 
 ## Durum
 
