@@ -3,7 +3,7 @@ name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devam
 description: fix/LOM-122 dalındaki yalnızca iki test dosyasına son bağımsız incelemenin istediği üç kontrolü ekleyip diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@fce23b28f77105f4d6871577eb5b6d7b29edfae8 · test koşusu f8ae236d-f881-4873-a761-7b62b18de25b (Excalibur)
+kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@c57b197ce63cbcaad6a1fffef66040bbd00f5bb1 · test koşusu dfd2ba83-3033-4d48-9c91-aed8e0282ddd (Excalibur)
 guven: dogrulandi
 durum: test_gecti
 dogrulama_tarihi: 2026-12-29
@@ -38,8 +38,8 @@ Testler geçti.
 ## Kanıt
 
 - Dal: `fix/LOM-122`
-- Commit: `Loomen@fce23b28f77105f4d6871577eb5b6d7b29edfae8`
-- Test koşusu: `f8ae236d-f881-4873-a761-7b62b18de25b` (Excalibur)
+- Commit: `Loomen@c57b197ce63cbcaad6a1fffef66040bbd00f5bb1`
+- Test koşusu: `dfd2ba83-3033-4d48-9c91-aed8e0282ddd` (Excalibur)
 
 ## Durum
 
