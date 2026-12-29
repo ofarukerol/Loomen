@@ -1,44 +1,46 @@
 ---
 name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
-description: Testler kaldı: fix/LOM-122 dalındaki iki ağ kanıtı test betiğinde kenar türü ve çıktı boyut denetimini sıkılaştırıp regresyon testlerini ekle; diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
+description: fix/LOM-122 dalındaki yalnızca iki test dosyasına son bağımsız incelemenin istediği üç kontrolü ekleyip diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · commit yok · test koşusu 755521e7-6b18-4a76-8fb3-063f08d20227 (Lenovo)
-guven: iddia
-durum: gelistirildi
+kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@fce23b28f77105f4d6871577eb5b6d7b29edfae8 · test koşusu f8ae236d-f881-4873-a761-7b62b18de25b (Excalibur)
+guven: dogrulandi
+durum: test_gecti
+dogrulama_tarihi: 2026-12-29
 ---
 
 # LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
 
 ## Ne yapıldı
 
-fix/LOM-122 dalındaki iki ağ kanıtı test betiğinde kenar türü ve çıktı boyut denetimini sıkılaştırıp regresyon testlerini ekle; diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
+fix/LOM-122 dalındaki yalnızca iki test dosyasına son bağımsız incelemenin istediği üç kontrolü ekleyip diğer on iki dosyayı koruyarak dört komut ve bağımsız incelemeyle doğrula.
 
 ## Adımlar
 
-- fix/LOM-122 dalındaki yalnızca iki kanıt betiğini (Loomen/scripts/language-network-proof.mjs ve Loomen/scripts/language-network-proof.test.mjs) oku; ağ koruma betiği ve önceki on bir ürün dosyası dahil diğer on iki dosyanın hiç değiştirilmeyeceğini doğrula.
-- Loomen/scripts/language-network-proof.mjs dosyasında her giriş grafiği kenarı için kind alanını zorunlu kıl ve yalnızca esbuild'in gerçek statik import-statement değerini kabul et; eksik, boş, keyfi ya da çözülmemiş kenar türlerini reddet.
-- Loomen/scripts/language-network-proof.mjs dosyasında çıktı boyutu ve dosya katkısı denetimini sıkılaştır: output.bytes pozitif güvenli tamsayı, her bytesInOutput negatif olmayan güvenli tamsayı olmalı; güvenli tamsayı toplamı taşmamalı ve output.bytes sınırını aşmamalı; kesirli, geçersiz sayı, negatif, taşan veya toplamı aşan kayıtları reddet.
-- Loomen/scripts/language-network-proof.mjs dosyasında mevcut yirmi yerel dosyanın girişten erişilebilirliği, ders testi çıktısında pozitif taklit sağlayıcı boyutu ve Anki testinde kullanılmayan sağlayıcının elenmesi denetimlerinin bozulmadan korunduğunu doğrula; eski Node yedeği veya gerçek ağ çağrısı ekleme.
-- Loomen/scripts/language-network-proof.test.mjs dosyasına eksik, boş, keyfi ve çözülmemiş kenar türlerini; ayrıca kesirli, geçersiz sayı, negatif, sıfır, güvenli tamsayı sınırını aşan ve toplamı output.bytes üstüne çıkan bozuk boyut kayıtlarını yakalayan regresyon testlerini ekle.
-- Güncel Excalibur Node 26 test ortamında önceki sonuçları yeniden kullanmadan dört zorunlu komutu (npm run typecheck, npm test, npm run build, git diff --name-only refs/kokpit/temel HEAD) çalıştır; yalnızca iki kanıt dosyasının güncellendiğini, toplam on dört dosyalık adayın korunduğunu ve tüm bağımsız inceleme parçalarına hazır olduğunu doğrula.
+- fix/LOM-122 dalındaki yalnızca iki hedef test dosyasını (Loomen/scripts/language-network-proof.test.mjs ve Loomen/src/core/__test__/languageSessionTest.ts) oku; üretim kodu, ağ koruma betiği, kanıt betiği, test çalıştırıcı, Anki testi ve modül belgesi dahil diğer on iki dosyanın hiç değiştirilmeyeceğini doğrula.
+- Loomen/scripts/language-network-proof.test.mjs dosyasında geçerli yerel bağımlılık grafiği üzerinde MOCK_PROVIDER imports listesine ANKI_MODULE hedefli, kind alanı import-statement ve external alanı false olan bir kenar ekleyip assertLanguageGraph çağrısının hata vermediğini doğrula; ardından yalnızca aynı kenarın external değerini true yapıp /Unexpected external language import/ hatasıyla reddedildiğini sına ve mevcut bozuk grafik testlerini koru.
+- Loomen/scripts/language-network-proof.test.mjs dosyasındaki izin argümanları testinde tüm --allow- argümanlarını tek bir dizide toplayıp exact deepEqual ile yalnızca --allow-fs-read=${join("/fixture", "scripts", "language-network-guard.mjs")} ve --allow-fs-read=/fixture/bundle.mjs değerlerini kabul et; joker karakterli ya da fazladan herhangi bir iznin reddedildiğini doğrula ve mevcut --permission, --import ve env kontrollerini koru.
+- Loomen/src/core/__test__/languageSessionTest.ts dosyasında hiçbir ders senaryosu başlamadan önce process.permission varlığını, --allow-net desteğini ve net, child, worker ile fs.write izinlerinin hepsinin kapalı (false) olduğunu denetle; izin eksikse ya da bu izinlerden biri açıksa açık bir hata fırlatarak korumasız çalıştırmanın başarısız olmasını sağla.
+- Loomen/src/core/__test__/languageSessionTest.ts dosyasında yerel fetch gözlemcisinin etiketini "Taklit sağlayıcıda sıfır fetch çağrısı ve sıfır .md yazımı" olarak düzelt, hata simülasyonu etiketinde de yalnızca fetch kapsamını doğru ifade et ve mevcut tüm diğer doğrulamaları bozmadan koru.
+- Excalibur'daki yerleşik Node 26 izin destekli ortamda dört zorunlu komutu (npm run typecheck, npm test, npm run build, git diff --name-only refs/kokpit/temel HEAD) taze olarak çalıştır; korumasız ders paketinin açık hatayla başarısız olduğunu, korumalı Anki, ders ve kanıt testlerinin geçtiğini, yalnızca iki test dosyasının güncellendiğini ve on dört dosyalık adayın korunduğunu doğrula.
 
 ## Dokunulan dosyalar
 
-- `Loomen/scripts/language-network-proof.mjs`
 - `Loomen/scripts/language-network-proof.test.mjs`
+- `Loomen/src/core/__test__/languageSessionTest.ts`
 
 ## Test
 
-Testler KALDI; iş doğrulanmadı.
+Testler geçti.
 
-> İş yarıda durduruldu; testler koşmadı.
+> Kokpit zorunlu test komutlarını ajan açmadan doğrudan koştu; hepsi geçti. npm run typecheck: geçti; npm test: geçti; npm run build: geçti; git diff --name-only refs/kokpit/temel HEAD: geçti
 
 ## Kanıt
 
 - Dal: `fix/LOM-122`
-- Test koşusu: `755521e7-6b18-4a76-8fb3-063f08d20227` (Lenovo)
+- Commit: `Loomen@fce23b28f77105f4d6871577eb5b6d7b29edfae8`
+- Test koşusu: `f8ae236d-f881-4873-a761-7b62b18de25b` (Excalibur)
 
 ## Durum
 
-Dalda geliştirildi; testten GEÇMEDİ. Bitmiş iş gibi kullanma.
+Dalda geliştirildi ve testten geçti. `main`'e birleştirilmedi, kullanıcıya yayınlanmadı.
