@@ -511,6 +511,7 @@
     "autoSync": "Otomatik senkron",
     "autoSyncSub": "Açıksa görevler Google Takvim ile otomatik eşitlenir. Bu ayar kapalıyken de etkinlikler alınır.",
     "needVault": "Önce bir kasa klasörü seç (Ayarlar → Kasa).",
+    "missingScope": "Takvim izni verilmedi. Yeniden bağlan ve Google ekranında takvim kutularını işaretle.",
     "needAuth": "Önce Google hesabını bağla.",
     "authExpired": "Google bağlantısı koptu. Eşitleme yapılamıyor; çıkış yapıp yeniden bağlan.",
     "partial": "Eşitleme yarım kaldı: {{detail}}",

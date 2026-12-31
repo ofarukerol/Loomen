@@ -1,5 +1,5 @@
 // Google Takvim eşitleme durumu (LOM-117) — hata sınıflama ve sonuç kararı.
-import { gcalStatusAfterPull, isGcalAuthError, gcalSyncStatus, shouldSkipOrphanDelete } from "../gcalSyncState";
+import { gcalStatusAfterPull, hasGcalEventScope, isGcalAuthError, gcalSyncStatus, shouldSkipOrphanDelete } from "../gcalSyncState";
 
 let fails = 0;
 function check(name: string, cond: boolean): void {
@@ -18,6 +18,13 @@ check("unauthorized_client", isGcalAuthError("Unauthorized_Client"));
 check("ağ hatası değil", !isGcalAuthError("Failed to fetch"));
 check("403 rate limit değil", !isGcalAuthError("Rate Limit Exceeded (403 Forbidden)"));
 check("500 değil", !isGcalAuthError("Internal error (500)"));
+
+const CAL = "https://www.googleapis.com/auth/calendar";
+check("etkinlik izni verildi", hasGcalEventScope(`openid ${CAL}.events ${CAL}.calendarlist.readonly`));
+check("eski geniş izin yeter", hasGcalEventScope(`${CAL} openid`));
+check("yalnız takvim listesi izni yetmez", !hasGcalEventScope(`openid ${CAL}.calendarlist.readonly`));
+check("salt okuma izni yetmez", !hasGcalEventScope(`${CAL}.events.readonly`));
+check("izin listesi gelmezse engellemez", hasGcalEventScope("") && hasGcalEventScope(undefined));
 check("4010 değil", !isGcalAuthError("code 4010"));
 check("status 401", isGcalAuthError("status 401"));
 check("HTTP 401", isGcalAuthError("HTTP 401"));

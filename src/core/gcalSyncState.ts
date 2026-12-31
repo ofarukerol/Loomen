@@ -9,6 +9,18 @@ export function isGcalAuthError(e: unknown): boolean {
   return AUTH_RE.test(msg);
 }
 
+const CAL = "https://www.googleapis.com/auth/calendar";
+
+/**
+ * Google birden çok izin istenince her birine ayrı onay kutusu gösterir; kullanıcı etkinlik iznini
+ * işaretlemeden dönebilir. Google'ın döndürdüğü izin listesi etkinlik okuma-yazmayı kapsıyor mu?
+ * Eski sürümlerin geniş izni (auth/calendar) de yeter. Liste boşsa karar verilemez, geçerli sayılır.
+ */
+export function hasGcalEventScope(granted: string | null | undefined): boolean {
+  const scopes = (granted ?? "").split(/\s+/).filter(Boolean);
+  return scopes.length === 0 || scopes.includes(CAL) || scopes.includes(`${CAL}.events`);
+}
+
 export interface GcalSyncResult {
   pushTotal: number;
   pushFailed: number;

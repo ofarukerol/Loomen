@@ -82,7 +82,7 @@ import {
   type GEvent,
 } from "../core/google";
 import { secretSet, secretGet, secretDelete, encodeGoogle, decodeGoogle, type SecretName } from "../core/secrets";
-import { isGcalAuthError, gcalStatusAfterPull, gcalSyncStatus, shouldSkipOrphanDelete } from "../core/gcalSyncState";
+import { hasGcalEventScope, isGcalAuthError, gcalStatusAfterPull, gcalSyncStatus, shouldSkipOrphanDelete } from "../core/gcalSyncState";
 import { gcalEventTasks, gcalEventIdOf, isGcalTaskFile, patchDescriptionItem } from "../core/gcalItems";
 import { gcalPullWindow, gcalTaskEvents, type GcalMonth } from "../core/gcalWindow";
 import { chatStream, cancelChat, testProvider, aiKeys } from "../core/ai/llm";
@@ -4488,6 +4488,11 @@ export const useAppStore = create<AppState>()(
       set({ gcalConnecting: true, gcalStatus: null });
       try {
         const tokens = mobile ? await gcal.mobileLogin(clientId) : await gcal.login();
+        // Etkinlik izni işaretlenmeden dönüldüyse bağlı görünmesin; ne yapacağı söylensin.
+        if (!hasGcalEventScope(tokens.scope)) {
+          set({ gcalConnecting: false, gcalStatus: "missingScope" });
+          return;
+        }
         set({ gcalTokens: tokens, gcalExpiresAt: Date.now() + tokens.expires_in * 1000 });
         const user = await gcal.userinfo(tokens.access_token);
         set((s) => ({

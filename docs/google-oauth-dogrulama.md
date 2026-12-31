@@ -1,22 +1,41 @@
-# Google OAuth Doğrulaması — Yönelge
+# Google OAuth Doğrulaması: Yönelge
 
-Bu doküman, Loomen'in Google Takvim entegrasyonunu **herkesin** kullanabilmesi için gereken
-Google doğrulama sürecini adım adım anlatır.
+Bu belge, Loomen'in Google Takvim bağlantısında çıkan **"Google bu uygulamayı doğrulamadı"**
+uyarısının neden göründüğünü ve doğrulama başvurusunun nasıl yapılacağını anlatır.
 
-## Neden gerekli?
+## Durum (31 Aralık 2026, Google Auth Platform ekranından okundu)
 
-Şu an OAuth uygulaması **"Testing"** modunda. Bu modda:
+| Konu | Durum |
+|---|---|
+| Yayın durumu | In production, External |
+| Doğrulama başvurusu | **Yapılmamış** |
+| Data Access (izin listesi) | **Boş.** Uygulama takvim izni istiyor ama Google'a bildirilmemiş |
+| Marka (Branding) | Doğrulanmamış. Ana sayfa ve gizlilik adresi loomen.org yerine datha.com.tr'yi gösteriyor |
+| `loomen.org` sahipliği (Search Console) | Eklenmemiş |
+| Kullanıcı sınırı | 1 / 100. Sınır projenin ömrü boyunca geçerlidir, sıfırlanmaz |
 
-- Yalnızca **elle eklenen test kullanıcıları** (en fazla 100 e-posta) bağlanabilir.
-- **Refresh token'lar 7 günde ölür** — bağlanan herkes haftada bir yeniden yetki vermek zorunda kalır.
+Takvim izni Google'ın "sensitive" (hassas) sınıfındadır, "restricted" değildir. Bu yüzden ücretli
+güvenlik denetimi istenmez. Google inceleme için 10 güne kadar süre veriyor.
 
-Kullandığımız scope `https://www.googleapis.com/auth/calendar` Google'ın **"sensitive"** (hassas)
-sınıfında olduğu için, uygulamayı yayınlamak (Production) doğrulama gerektirir.
+Google Cloud'daki proje adı "Datha"dır; bu ad kullanıcıya görünmez. Onay projeye verilir: Loomen'in
+bütün istemcileri (masaüstü, iOS, Android) bu projede olduğu için başvuru da bu projeden yapılır.
+Loomen'i Datha Yazılım ve Teknoloji Geliştirme Ltd. geliştirir. Uygulama adı "Loomen", geliştirici
+Datha olarak kalır. Ana sayfa ve gizlilik adresi loomen.org olmalı, çünkü Google bu sayfaların
+uygulamayı anlatmasını istiyor; datha.com.tr'nin gizlilik politikası yalnız Datha Bite'ı kapsıyor.
+Aynı projedeki "Connect Admin" istemcisi başka bir ürüne aitse kendi projesine taşınmalı.
 
-> **İyi haber:** Calendar *sensitive* ama *restricted* değil — yani **CASA üçüncü taraf güvenlik
-> denetimi GEREKMİYOR** (o, Gmail/Drive gibi scope'lar için; pahalı ve uzun). Bizim durum hafif.
+## Uygulamanın istediği izinler
 
----
+Kaynak: `src/core/google.ts` → `GOOGLE_SCOPE`. Data Access listesi bununla **birebir aynı** olmalı.
+
+| İzin | Ne için |
+|---|---|
+| `https://www.googleapis.com/auth/calendar.events` | Etkinlikleri okuma, görevleri etkinlik olarak yazma, güncelleme ve silme |
+| `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | Ayarlar'daki takvim seçimi |
+| `openid`, `email`, `profile` | Bağlı hesabın adı, e-postası ve resmi |
+
+Eski sürümler `auth/calendar` (bütün takvimi silme ve paylaşma dahil) istiyordu. O sürümlerden
+bağlananlar, doğrulama bitse de uygulamayı güncelleyip yeniden bağlanana kadar eski izinle kalır.
 
 ## Başvuruda kullanılacak sabit bilgiler
 
@@ -26,91 +45,70 @@ sınıfında olduğu için, uygulamayı yayınlamak (Production) doğrulama gere
 | Uygulama adı | `Loomen` |
 | Ana sayfa | `https://loomen.org` |
 | Gizlilik politikası | `https://loomen.org/gizlilik.html` |
-| Destek e-postası | `hello@loomen.org` (→ faruk@datha.com.tr) |
-| Yetki alanı (scope) | `https://www.googleapis.com/auth/calendar` |
+| Authorized domains | `loomen.org` eklenir, var olan alan adları silinmez |
 
----
+## Adımlar
 
-## Ön koşullar (hazır olanlar)
+1. **Alan adı:** Search Console → Mülk ekle → Alan adı → `loomen.org`. Verilen TXT kaydını
+   Cloudflare DNS'e ekle, sonra Doğrula'ya bas. Projenin sahibi olan Google hesabıyla yapılır.
+2. **Branding:** Yukarıdaki adresleri yaz, kaydet, **Verify branding**, sonuç olumluysa 7 gün
+   içinde **Publish branding**.
+3. **Data Access:** Yukarıdaki iki takvim iznini ve üç hesap iznini ekle, gerekçeleri yapıştır.
+4. **Video:** Aşağıdaki senaryoyla çek, YouTube'a **Unlisted** yükle, bağlantısını ekle.
+5. **Verification Center:** Başvuruyu gönder. Beyanlar uygulama sahibine aittir.
+6. Google'ın sorularını destek ve geliştirici e-postalarından takip et.
 
-- [x] Canlı ana sayfa — `https://loomen.org` (200)
-- [x] Herkese açık gizlilik politikası — `https://loomen.org/gizlilik.html` (200)
-- [x] Gizlilik politikası Google veri kullanımını açıkça anlatıyor (local-first, sunucu yok)
-- [x] Desktop + iOS OAuth client'ları oluşturulmuş
-- [x] `hello@loomen.org` mail yönlendirmesi (MX + SPF + DKIM + DMARC kuruldu)
-- [ ] **Yapılacak:** `hello@loomen.org`'a test maili at, faruk@datha.com.tr'ye düştüğünü DOĞRULA
+Projede hazır olmayan ya da kullanılmayan istemci varsa başvurudan önce Clients sayfasından ayıkla.
 
----
+## İzin gerekçeleri (forma yapıştırılacak)
 
-## Adım adım
+**calendar.events**
 
-### 1. Alan adı sahipliğini doğrula (Brand Verification)
-1. [Google Search Console](https://search.google.com/search-console) → aç
-2. Property ekle → **Domain** → `loomen.org`
-3. Verdiği **TXT kaydını** Cloudflare DNS'e ekle (Type: TXT, Name: `@`, içerik: Google'ın verdiği `google-site-verification=...`)
-4. Search Console'da **Verify**'a bas
-5. Aynı Google hesabının Cloud projesinin de sahibi olduğundan emin ol
+> Loomen is a local-first notes and planning app for desktop and mobile. When the user connects
+> Google Calendar, Loomen (1) creates, updates and deletes calendar events that mirror the user's
+> own dated tasks, (2) reads events from the one calendar the user selected and shows them in the
+> in-app calendar and agenda, and (3) when the user ticks or renames a checklist item that comes
+> from an event description, writes that change back to the same event. Read-only scopes are not
+> sufficient because the sync is two-way. calendar.events.owned is not sufficient because users can
+> select a shared calendar they can edit but do not own. calendar.app.created is not sufficient
+> because users sync with their existing calendars. Data moves directly between the user's device
+> and Google. We operate no backend and never receive it.
 
-### 2. OAuth consent screen'i eksiksiz doldur
-Google Cloud Console → **APIs & Services → OAuth consent screen** (yeni arayüzde: **Google Auth Platform → Branding**):
-- User type: **External**
-- App name: **Loomen**
-- User support email: **hello@loomen.org**
-- App logo: uygulama ikonu (isteğe bağlı ama güven artırır — `src-tauri/icons/128x128.png`)
-- Application home page: **https://loomen.org**
-- Application privacy policy link: **https://loomen.org/gizlilik.html**
-- Authorized domains: **loomen.org**
-- Developer contact information: kendi e-postan
+**calendar.calendarlist.readonly**
 
-### 3. Scope gerekçesini yaz
-**Data Access** (eski adı Scopes) → `.../auth/calendar` ekli olmalı → **"Why do you need this scope?"** kutusuna:
+> Used only to show the names of the user's writable calendars in Settings, so the user can choose
+> which single calendar Loomen syncs with. Loomen never adds, removes or changes calendars.
+> calendar.events does not grant access to the calendar list, so this read-only scope is needed.
 
-> Loomen is a local-first personal planning app. With the user's explicit consent, it writes the
-> user's own dated tasks to their Google Calendar as events, and reads the user's calendar events
-> to display them inside the app's agenda. The full calendar scope is required because the app both
-> creates/updates/deletes its own events and reads existing events for two-way sync. All data flows
-> directly between the user's device and Google; nothing is sent to or stored on any server of ours
-> (we have no backend).
+## Tanıtım videosu (yaklaşık 2 dakika, İngilizce arayüz)
 
-### 4. Demo videosu çek (YouTube, unlisted)
-Şunları göstermeli:
-1. Uygulamada **Ayarlar → Google Takvim → Bağlan**
-2. Açılan Google onay ekranında **scope'un görünmesi** (takvim izni)
-3. Bağlandıktan sonra bir görevin takvime yazılması / etkinliklerin ajandada görünmesi (scope'un gerçekten kullanıldığını kanıtlar)
+Kişisel veri görünmesin: boş bir deneme Google hesabı ve örnek kasa kullan. Uygulamanın dilini
+ve Google hesabının dilini **English** yap. Yeni izinleri isteyen sürümle çek. Kasada başlangıçta
+tarihli görev olmasın; bağlanınca görevler hemen ana takvime yazılır.
 
-Videoyu YouTube'a **Unlisted** yükle, linkini başvuruya yapıştır.
-
-### 5. Yayınla ve gönder
-- OAuth consent screen → **PUBLISH APP** → "Prepare for verification"
-- Formu tamamla, gönder.
-- **İnceleme süresi: ~10 güne kadar.** Google ek bilgi isterse **hello@loomen.org**'a mail atar —
-  o yüzden mail yönlendirmesinin çalıştığından emin ol (yukarıdaki test).
-
----
-
-## Doğrulama gelene kadar ne olur?
-
-- Uygulama Production'da ama "unverified" → kullanıcılar **"Google bu uygulamayı doğrulamadı"**
-  uyarı ekranı görür ve bir kullanıcı tavanına takılırsın.
-- O yüzden asıl çözüm doğrulamanın tamamlanması.
-
-## Şimdilik birkaç kişiye açmak için (doğrulama beklemeden)
-
-Consent screen → **Audience → Test users** → e-postalarını ekle (100'e kadar). Doğrulama gerekmez,
-ama **7 gün refresh-token** sorunu bu kullanıcılarda da olur.
-
----
+1. Show loomen.org, then open Loomen. Say: "This is Loomen, a local-first notes and planning app."
+2. Settings → Google Calendar → **Connect**. The browser opens.
+3. Pause on the consent screen. The app name "Loomen" and the requested permissions must be
+   readable, and the address bar must show the `client_id`. Click the address bar so it is visible.
+4. Tick both calendar boxes, allow access and return to Loomen.
+5. Settings → Google Calendar: open the calendar list and pick one calendar.
+   Say: "The calendar list permission is used only here."
+6. Add two tasks with dates in Loomen (one stays open until the end), press **Sync now**, then show both events in Google Calendar.
+7. Change the date of one task, sync, show the moved event. Complete that task, sync, show that its
+   event is removed.
+8. Create an event for tomorrow in Google Calendar with `- [ ] Buy paper` in its description, sync, show it in Loomen's
+   agenda. Tick "Buy paper" in Loomen and show the change in the event description.
+9. Press **Disconnect**. Say: "Data stays between the device and Google. We have no server."
 
 ## Masaüstüne özgü not (client secret)
 
-`VITE_GOOGLE_CLIENT_SECRET` build sırasında JS bundle'ına gömülür ve dağıtılan binary'den
-çıkarılabilir. Google'ın resmi duruşu: **installed/desktop app'lerde client secret "gizli sayılmaz"**,
-güvenliği PKCE sağlar. Yani bu beklenen ve kabul edilebilir bir durumdur. Loomen açık kaynak
-olduğundan `.env` asla commit'lenmez (gitignore'da) — fakat yayınlanan build'lerde secret pratikte
-herkese açık olur; bu normaldir.
+`VITE_GOOGLE_CLIENT_SECRET` derleme sırasında uygulamaya gömülür ve paketten çıkarılabilir.
+Google'a göre masaüstü uygulamalarında bu değer gizli sayılmaz, güvenliği PKCE sağlar. `.env`
+yine de asla commit'lenmez.
 
-## Açık kaynak dağıtım için alternatif (BYO client)
+## Kaynaklar
 
-İstersen ileride "kendi Google client id'ni gir" seçeneğini Ayarlar'a ekleyebiliriz. Bu, resmi
-doğrulama ihtiyacını tamamen kaldırır (her kullanıcı kendi client'ını kullanır) ama teknik olmayan
-kullanıcı için UX kötüdür. Genelde ikisi birden sunulur: varsayılan resmi client + isteyene kendi client'ı.
+- https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification
+- https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification
+- https://support.google.com/cloud/answer/13464321
+- https://support.google.com/cloud/answer/7454865

@@ -21,8 +21,21 @@ export const GOOGLE_IOS_CLIENT_ID =
   (import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as string | undefined)?.trim() ?? "";
 export const GOOGLE_ANDROID_CLIENT_ID =
   (import.meta.env.VITE_GOOGLE_ANDROID_CLIENT_ID as string | undefined)?.trim() ?? "";
-/** calendar = okuma+yazma (çift yönlü); openid/email/profile = hesap bilgisi. */
-export const GOOGLE_SCOPE = "https://www.googleapis.com/auth/calendar openid email profile";
+/**
+ * İstenen Google izinleri: yalnız kullanılanlar. Google doğrulaması en dar izni ister; bu satır
+ * değişirse Google Auth Platform → Data Access listesi de aynı olmalı, yoksa "doğrulanmamış
+ * uygulama" uyarısı geri gelir (bkz docs/google-oauth-dogrulama.md).
+ *   calendar.events                = etkinlik okuma, yazma, silme (iki yönlü eşitleme)
+ *   calendar.calendarlist.readonly = Ayarlar'daki takvim seçimi için takvim adları
+ *   openid/email/profile           = hesap bilgisi
+ */
+export const GOOGLE_SCOPE = [
+  "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  "openid",
+  "email",
+  "profile",
+].join(" ");
 
 /**
  * Platform ("ios"|"android") → mobil giriş için Google client id'si.
@@ -207,7 +220,7 @@ export function taskToEventPayload(opts: {
     start,
     end,
     description: "🌙 Loomen görevi",
-    source: { title: "Loomen", url: "https://loomen.app" },
+    source: { title: "Loomen", url: "https://loomen.org" },
     extendedProperties: { private: { loomen: "1", loomenKey } },
   };
 }

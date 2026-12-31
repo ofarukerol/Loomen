@@ -489,6 +489,7 @@
     "autoSync": "Auto sync",
     "autoSyncSub": "Automatically sync tasks with Google Calendar. Events are fetched even when this setting is off.",
     "needVault": "Pick a vault folder first (Settings → Vault).",
+    "missingScope": "Calendar permission was not granted. Connect again and tick the calendar boxes on the Google screen.",
     "needAuth": "Connect your Google account first.",
     "authExpired": "Google connection expired. Sync is not running; disconnect and connect again.",
     "partial": "Sync incomplete: {{detail}}",
