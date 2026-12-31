@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Github, Search, Lock } from "lucide-react";
+import { useAppStore } from "../../store/useAppStore";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import type { GhRepo } from "../../core/github";
 
 /**
@@ -19,10 +21,16 @@ export function RepoPickerSheet({
   onSelect: (r: GhRepo) => void;
 }) {
   const { t } = useTranslation();
+  const platformMobile = useAppStore((s) => s.platformMobile);
+  const mobile = useIsMobile() || platformMobile;
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  // Sheet kapalıyken de çizili durur; autoFocus bu yüzden Ayarlar açılır açılmaz ekran dışındaki
+  // kutuya odaklanıyordu. Odak yalnız açılınca verilir; mobilde verilmez, klavye listeyi örtmesin.
   useEffect(() => {
     if (!open) setQuery("");
-  }, [open]);
+    else if (!mobile) inputRef.current?.focus({ preventScroll: true });
+  }, [open, mobile]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -33,15 +41,15 @@ export function RepoPickerSheet({
   return (
     <>
       <div className={"lo-scrim" + (open ? " is-open" : "")} onClick={onClose} />
-      <div className={"lo-sheet" + (open ? " is-open" : "")} role="dialog" aria-hidden={!open}>
+      <div className={"lo-sheet lo-sheet--search" + (open ? " is-open" : "")} role="dialog" aria-hidden={!open}>
         <div className="lo-sheet__grip" />
         <div className="lo-repopick__search">
           <Search size={15} strokeWidth={2} />
           <input
+            ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("github.searchRepo")}
-            autoFocus
           />
         </div>
         <div className="lo-sheet__list">
