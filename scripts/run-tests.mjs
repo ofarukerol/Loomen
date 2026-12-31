@@ -53,6 +53,7 @@ const suites = [
   ["src/core/__test__/ctxMenuTest.ts", []],
   ["src/core/__test__/selectionBarTest.ts", []],
   ["src/core/__test__/mobileTest.ts", []],
+  ["src/core/__test__/settingsMobileTest.ts", []],
   ["src/core/__test__/writeErrorTest.ts", []],
   ["src/core/__test__/atomicWriteTest.ts", []],
   ["src/core/__test__/pomoSyncTest.ts", []],
