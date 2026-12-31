@@ -1538,6 +1538,8 @@ button.lo-stat.is-clickable:hover { transform: translateY(-1px); box-shadow: var
 .lo-switch.is-on { background: var(--accent); }
 .lo-switch__knob { width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: var(--sh1); transition: transform 0.18s; }
 .lo-switch.is-on .lo-switch__knob { transform: translateX(18px); }
+/* Arapçada (sağdan sola) topuz sola kayar; yoksa açıkken anahtarın dışına taşıyordu. */
+[dir="rtl"] .lo-switch.is-on .lo-switch__knob { transform: translateX(-18px); }
 .lo-switch:disabled { cursor: not-allowed; opacity: 0.5; }
 
 /* Ayarlar: Modüller sayfasına giden tek satır (LOM-112; eski özellik kartlarının yerinde) */
@@ -3541,6 +3543,85 @@ button.lo-stat.is-clickable:hover { transform: translateY(-1px); box-shadow: var
 /* Kart sırası düğmeleri ve tutamak mobilde parmak boyunda (LOM-72) */
 .lo-app.is-mobile .lo-set__cardbtn { width: 40px; height: 40px; }
 .lo-app.is-mobile .lo-set__cardgrip { width: 36px; height: 40px; }
+/* ---- Mobil ayar satırları ----
+   Modüller detayı da aynı bileşenleri çizdiği için kurallar .lo-set'e değil satıra bağlı.
+   Yazı yanına sığmayan düğme / seçim kutusu alt satıra iner: yazı 140px'ten darına sıkışmaz,
+   kutu karttan taşmaz. Büyüme payı 1000'e 1: yan yanayken boşluğu yazı alır, kutu alt satırda
+   tek kalınca satırı doldurur. */
+.lo-app.is-mobile .lo-set__inner { padding-top: 22px; padding-bottom: 28px; }
+.lo-app.is-mobile .lo-set__title { margin-bottom: 20px; }
+.lo-app.is-mobile .lo-set__row { padding: 14px 16px; overflow-wrap: anywhere; }
+.lo-app.is-mobile .lo-set__row:not(.lo-set__row--stack, .lo-ai__prow) { flex-wrap: wrap; }
+.lo-app.is-mobile .lo-set__row:not(.lo-set__row--stack, .lo-ai__prow) > div:first-child,
+.lo-app.is-mobile .lo-set__modlinktext { flex: 1000 1 140px; min-width: 0; }
+.lo-app.is-mobile .lo-set__row > div.lo-gh__acct:first-child { flex-basis: 200px; }
+.lo-app.is-mobile .lo-set__row > .lo-set__seg,
+.lo-app.is-mobile .lo-set__row > .lo-set__select,
+.lo-app.is-mobile .lo-set__row > .lo-set__text,
+.lo-app.is-mobile .lo-set__row > .lo-set__change,
+.lo-app.is-mobile .lo-set__row > .lo-btn,
+.lo-app.is-mobile .lo-set__row > .lo-gh__connect,
+.lo-app.is-mobile .lo-set__row > .lo-gh__ghost,
+.lo-app.is-mobile .lo-set__row > .lo-gh__repoctl { flex: 1 1 auto; max-width: 100%; min-width: 0; justify-content: center; }
+.lo-app.is-mobile .lo-set__row > .lo-set__text { min-width: 120px; }
+.lo-app.is-mobile .lo-set__row > .lo-set__change,
+.lo-app.is-mobile .lo-set__row > .lo-btn { white-space: nowrap; }
+.lo-app.is-mobile .lo-set__row .lo-set__select { text-overflow: ellipsis; }
+.lo-app.is-mobile .lo-set__segbtn { flex: 1 1 auto; min-height: 36px; white-space: nowrap; }
+.lo-app.is-mobile .lo-set__tab { min-height: 38px; padding-inline: 6px; }
+/* Yalnız "Varsayılana dön" düğmesi olan satır: düğme sonda kalır, satırı doldurmaz. */
+.lo-app.is-mobile .lo-set__row > span:empty + .lo-set__change { flex-grow: 0; margin-inline-start: auto; }
+/* Deste satırı: ad üstte tam satır, altında klasör seçimi ve sil düğmesi yan yana. */
+.lo-app.is-mobile .lo-set__row > .lo-set__text:first-child { flex: 1 1 100%; }
+.lo-app.is-mobile .lo-set__row > .lo-set__text:first-child ~ .lo-set__select { flex: 1 1 0; }
+.lo-app.is-mobile .lo-set__row > .lo-rev__iconbtn { flex: none; width: 40px; height: 40px; }
+/* Yedi gün her genişlikte tek satır (sarınca son gün tek başına alt satırı kaplıyordu). */
+.lo-app.is-mobile .lo-set__row--stack .lo-set__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.lo-app.is-mobile .lo-set__day { padding-inline: 0; min-height: 40px; }
+/* Fare üstüne gelince çıkan kalem dokunmatikte hiç görünmüyordu. */
+.lo-app.is-mobile .lo-set__tplpencil { opacity: 1; }
+.lo-app.is-mobile .lo-set__tplitem { min-height: 44px; padding-inline: 16px; }
+/* Dokunma boyu: kutu ve düğmeler en az 40px; anahtar ve renk dairesi aynı boyda görünür,
+   dokunma alanı görünmez bir payla büyür. */
+.lo-app.is-mobile .lo-set__change,
+.lo-app.is-mobile .lo-set__card .lo-set__select,
+.lo-app.is-mobile .lo-set__num,
+.lo-app.is-mobile .lo-set__text,
+.lo-app.is-mobile .lo-set__row > .lo-btn,
+.lo-app.is-mobile .lo-set__card .lo-gh__connect,
+.lo-app.is-mobile .lo-set__card .lo-gh__ghost,
+.lo-app.is-mobile .lo-set__card .lo-gh__input,
+.lo-app.is-mobile .lo-vdetail__del { min-height: 40px; white-space: nowrap; }
+.lo-app.is-mobile .lo-set__folder { min-height: 36px; max-width: 100%; }
+.lo-app.is-mobile .lo-set__row:has(> .lo-set__folder) { justify-content: flex-start; }
+.lo-app.is-mobile .lo-ai__chipx { width: 32px; height: 32px; }
+.lo-app.is-mobile .lo-set__row .lo-switch,
+.lo-app.is-mobile .lo-swatch { position: relative; }
+.lo-app.is-mobile .lo-set__row .lo-switch::after { content: ""; position: absolute; inset: -10px -6px; }
+.lo-app.is-mobile .lo-swatch::after { content: ""; position: absolute; inset: -9px -5px; }
+/* Kasalar: depo rozeti adın yanına sıkışmaz, adın altına iner. */
+.lo-app.is-mobile .lo-vault__head { flex-wrap: wrap; row-gap: 6px; padding-inline: 16px; }
+.lo-app.is-mobile .lo-vault__info { flex: 1 1 calc(100% - 71px); }
+.lo-app.is-mobile .lo-vault__name { flex-wrap: wrap; gap: 2px 8px; overflow-wrap: anywhere; }
+.lo-app.is-mobile .lo-vault__head > .lo-vault__repo,
+.lo-app.is-mobile .lo-vault__head > .lo-vault__gh { margin-inline-start: 71px; max-width: calc(100% - 71px); }
+.lo-app.is-mobile .lo-vault__repo.is-missing { white-space: nowrap; }
+.lo-app.is-mobile .lo-vdetail { padding-inline: 16px; }
+.lo-app.is-mobile .lo-vdetail__repoctl,
+.lo-app.is-mobile .lo-vdetail__actions { flex-wrap: wrap; }
+.lo-app.is-mobile .lo-repopick__trigger { flex: 1 1 180px; min-height: 40px; }
+.lo-app.is-mobile .lo-vdetail__create > .lo-gh__input { flex: 1 1 100%; min-width: 0; }
+.lo-app.is-mobile .lo-set__section--sub,
+.lo-app.is-mobile .lo-card.lo-set__card--sub { margin-inline-start: 10px; }
+/* GitHub ve takvim hesabı: uzun depo adı ve e-posta kırılır, profil resmi ezilmez. */
+.lo-app.is-mobile .lo-gh__acct > div,
+.lo-app.is-mobile .lo-gh__pair > span { min-width: 0; }
+.lo-app.is-mobile .lo-gh__avatar { flex-shrink: 0; }
+/* Asistan: sağlayıcı ve klasör kutuları uzun adla kartı genişletmez. */
+.lo-app.is-mobile .lo-gh__repoctl > .lo-set__select,
+.lo-app.is-mobile .lo-ai__keyrow > .lo-set__select { flex: 1 1 0; min-width: 0; }
+/* Depo arama: klavye açılınca liste birkaç piksele düşmesin. */
+.lo-app.is-mobile .lo-sheet--search { max-height: min(calc(70dvh + var(--kb)), calc(100dvh - env(safe-area-inset-top) - 16px)); }
 /* Editör: masaüstü yan Backlinks paneli (288px) mobilde editörü daracık sütuna sıkıştırıyordu.
    Mobilde yan panel render edilmez (JSX'te !isMobile); Bağlantılar alttan sheet olarak açılır. */
 .lo-app.is-mobile .lo-editor__body { flex-direction: column; }
