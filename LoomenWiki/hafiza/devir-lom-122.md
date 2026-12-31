@@ -1,12 +1,11 @@
 ---
 name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
-description: fix/LOM-122 dalındaki mevcut 8906e091 tabanını ve on dört dosyalık sınırı koruyarak, yalnızca izin verilen üç dosyadaki son bağımsız inceleme bulgularını kapatıp dört zorunlu komutla doğrula.
+description: Testler kaldı: fix/LOM-122 dalındaki mevcut 8906e091 tabanını ve on dört dosyalık sınırı koruyarak, yalnızca izin verilen üç dosyadaki son bağımsız inceleme bulgularını kapatıp dört zorunlu komutla doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@26f890eca2218fb1fa429a36c234ac2c689c619a · test koşusu 94498fb0-5d50-42b8-9832-affa8a37d9ca (Excalibur)
-guven: dogrulandi
-durum: test_gecti
-dogrulama_tarihi: 2026-12-30
+kaynak: kart LOM-122 · dal fix/LOM-122 · commit yok · test koşusu 4e458529-3437-4e67-a4e3-2844559b486e (Lenovo)
+guven: iddia
+durum: gelistirildi
 ---
 
 # LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
@@ -31,16 +30,15 @@ fix/LOM-122 dalındaki mevcut 8906e091 tabanını ve on dört dosyalık sınır�
 
 ## Test
 
-Testler geçti.
+Testler KALDI; iş doğrulanmadı.
 
-> Kokpit zorunlu test komutlarını ajan açmadan doğrudan koştu; hepsi geçti. npm run typecheck: geçti; npm test: geçti; npm run build: geçti; git diff --name-only refs/kokpit/temel HEAD: geçti
+> İş yarıda durduruldu; testler koşmadı.
 
 ## Kanıt
 
 - Dal: `fix/LOM-122`
-- Commit: `Loomen@26f890eca2218fb1fa429a36c234ac2c689c619a`
-- Test koşusu: `94498fb0-5d50-42b8-9832-affa8a37d9ca` (Excalibur)
+- Test koşusu: `4e458529-3437-4e67-a4e3-2844559b486e` (Lenovo)
 
 ## Durum
 
-Dalda geliştirildi ve testten geçti. `main`'e birleştirilmedi, kullanıcıya yayınlanmadı.
+Dalda geliştirildi; testten GEÇMEDİ. Bitmiş iş gibi kullanma.
