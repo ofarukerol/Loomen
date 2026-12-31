@@ -1,44 +1,44 @@
 ---
 name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
-description: Testler kaldı: fix/LOM-122 dalındaki mevcut 8906e091 tabanını ve on dört dosyalık sınırı koruyarak, yalnızca izin verilen üç dosyadaki son bağımsız inceleme bulgularını kapatıp dört zorunlu komutla doğrula.
+description: fix/LOM-122 dalını mevcut 14 dosyalık Dil Stüdyosu kapsamını koruyarak ana daldaki e47999f2ffa4a412504ef8f5de22ef270ebdd7fd kaydının tam üstüne taşı, yalnızca scripts/run-tests.mjs çakışmasını iki tarafı koruyarak çöz ve dört zorunlu komutla taze doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · commit yok · test koşusu 4e458529-3437-4e67-a4e3-2844559b486e (Lenovo)
-guven: iddia
-durum: gelistirildi
+kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@0bdaf49c692be4bfae359a3828e7959ec2c7f204 · test koşusu 41829ba9-715c-4bd3-965d-7f9a69238bdb (Excalibur)
+guven: dogrulandi
+durum: test_gecti
+dogrulama_tarihi: 2026-12-31
 ---
 
 # LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devamı)
 
 ## Ne yapıldı
 
-fix/LOM-122 dalındaki mevcut 8906e091 tabanını ve on dört dosyalık sınırı koruyarak, yalnızca izin verilen üç dosyadaki son bağımsız inceleme bulgularını kapatıp dört zorunlu komutla doğrula.
+fix/LOM-122 dalını mevcut 14 dosyalık Dil Stüdyosu kapsamını koruyarak ana daldaki e47999f2ffa4a412504ef8f5de22ef270ebdd7fd kaydının tam üstüne taşı, yalnızca scripts/run-tests.mjs çakışmasını iki tarafı koruyarak çöz ve dört zorunlu komutla taze doğrula.
 
 ## Adımlar
 
-- fix/LOM-122 dalında çalışma kopyasının temiz ve HEAD kaydının beklenen 8906e091 olduğunu doğrula; temizlik veya beklenen HEAD doğrulanamazsa hiçbir değişiklik yapmadan dur (HOLD). Yalnızca izin verilen üç mevcut dosyayı (Loomen/scripts/language-network-proof.mjs, Loomen/scripts/language-network-proof.test.mjs, Loomen/src/core/__test__/languageAnkiTest.ts) oku; üretim Anki ayrıştırıcısı (Loomen/src/core/language/anki.ts) dahil diğer on bir korunan dosyanın ve Kokpit kapsamı dışındaki değişikliklerin kesinlikle dokunulmadan kalacağını güvenceye al.
-- Loomen/scripts/language-network-proof.mjs dosyasında kanonik esbuild girdi düğümlerindeki bytes alanını zorunlu ve negatif olmayan güvenli tamsayı (0 geçerli) olarak denetle; eksik, NaN, sonsuz, kesirli, metin (string), null, negatif veya güvenli olmayan tamsayı değerlerini reddet. Aynı dosyada çıktı adlarının boş olmamasını ve NUL karakteri içermemesini zorunlu kıl; mevcut geçerli yol, grafik ve çıktı boyutu davranışlarını koru.
-- Loomen/scripts/language-network-proof.test.mjs dosyasında mevcut tüm testleri koruyarak bytes=0 geçerli kabulü ile eksik, NaN, sonsuz, kesirli, string, null, negatif ve güvenli olmayan bytes reddi testlerini ekle; boş ve NUL içeren çıktı adlarının reddedildiğini doğrula. Dinamik içe aktarma testinde gerçek kind:"dynamic-import" ile geçerli yerel hedef için external:false ve external:true durumlarını ayrı ayrı test et; yerel reddin dış ağ veya bozuk grafik hatasıyla karışmaması için her birinde nedene özgü hata doğrulaması kullan.
-- Loomen/src/core/__test__/languageAnkiTest.ts dosyasında üretim Anki ayrıştırıcısına hiç dokunmadan, Anki NUL testini gerçek kaynakla tüm alan değerlerini birebir ve skippedCount=0 olarak doğrulayacak biçimde güçlendir; önceki tüm Anki regresyon kontrollerini koru.
-- Mevcut 8906e091 tabanı üzerinde farkın yalnızca bu üç dosya olduğunu (referans kabul edilen izole patch davranışı ve toplam on dört dosyalık dal sınırıyla uyumlu biçimde) doğrula; ardından Excalibur'daki yerleşik Node >= 26 izin destekli ortamda yalnızca sentetik test verileriyle, sıfır ağ çağrısı altında dört doğrudan komutu (npm run typecheck, npm test, npm run build, git diff --name-only refs/kokpit/temel HEAD) taze olarak çalıştırıp 13/13 ağ kanıtı, 32/32 korumalı Anki ve 45/45 korumalı oturum sonuçlarını teyit et; bağımsız nihai inceleme ve korumalı onay kapısı tamamlanmadan birleştirme yapma.
+- Loomen deposunda geçerli dalın fix/LOM-122 olduğunu ve mevcut 14 dosyalık çalışmanın (son kayıt 26f890e) bulunduğunu doğrula; ardından uzak kayıtları almak için git fetch origin komutunu çalıştır.
+- Loomen deposunda hedef olarak origin/main yerine tam olarak e47999f2ffa4a412504ef8f5de22ef270ebdd7fd kaydını vererek git rebase --autostash e47999f2ffa4a412504ef8f5de22ef270ebdd7fd komutunu çalıştır; ana dalda bu kayıttan sonra gelen LoomenWiki/hafiza not kayıtlarını dala alma.
+- Yalnızca Loomen/scripts/run-tests.mjs dosyasında çakışma çıkarsa iki tarafın satırlarını birlikte koruyarak çöz: ana daldaki settingsMobileTest.ts satırı ile LOM-122'nin dil ve ağ kanıtı test girişleri eksiksiz kalsın; ardından yeniden temellendirmeyi tamamla. Loomen/scripts/run-tests.mjs dışında herhangi bir dosyada çakışma çıkarsa hemen git rebase --abort yap, dur ve çakışan dosyayı bildir.
+- Yeniden temellendirme sonrası git merge-base HEAD origin/main çıktısının birebir e47999f2ffa4a412504ef8f5de22ef270ebdd7fd olduğunu doğrula; değilse dur ve gerçek çıktıyı bildir. Mevcut 14 dosyalık kapsam ve içeriklerin aynen korunduğunu, başka hiçbir kod, test veya ürün davranışının değişmediğini, yeniden temellendirme dışında yeni kayıt atılmadığını ve hiçbir yere push edilmediğini teyit et.
+- Excalibur'daki yerleşik Node 26 ortamında dört zorunlu komutu (npm run typecheck, npm test, npm run build, git diff --name-only refs/kokpit/temel HEAD) taze olarak çalıştırıp eski test sonuçlarına dayanmadan doğrula; bağımsız son inceleme ve ana dala alma koşulları tamamlanmadan birleştirme yapma.
 
 ## Dokunulan dosyalar
 
-- `Loomen/scripts/language-network-proof.mjs`
-- `Loomen/scripts/language-network-proof.test.mjs`
-- `Loomen/src/core/__test__/languageAnkiTest.ts`
+- `Loomen/scripts/run-tests.mjs`
 
 ## Test
 
-Testler KALDI; iş doğrulanmadı.
+Testler geçti.
 
-> İş yarıda durduruldu; testler koşmadı.
+> Kokpit zorunlu test komutlarını ajan açmadan doğrudan koştu; hepsi geçti. npm run typecheck: geçti; npm test: geçti; npm run build: geçti; git diff --name-only refs/kokpit/temel HEAD: geçti
 
 ## Kanıt
 
 - Dal: `fix/LOM-122`
-- Test koşusu: `4e458529-3437-4e67-a4e3-2844559b486e` (Lenovo)
+- Commit: `Loomen@0bdaf49c692be4bfae359a3828e7959ec2c7f204`
+- Test koşusu: `41829ba9-715c-4bd3-965d-7f9a69238bdb` (Excalibur)
 
 ## Durum
 
-Dalda geliştirildi; testten GEÇMEDİ. Bitmiş iş gibi kullanma.
+Dalda geliştirildi ve testten geçti. `main`'e birleştirilmedi, kullanıcıya yayınlanmadı.
