@@ -3,7 +3,7 @@ name: LOM-122 — Dil Stüdyosu: güvenli ağ testleriyle tamamla (LOM-121 devam
 description: fix/LOM-122 dalını 14 dosyalık Dil Stüdyosu kapsamını koruyarak tam 8be6121 kaydının üstüne taşı, son bağımsız incelemedeki üç açığı kaynaklarında testleriyle kapat ve dört zorunlu komutla Node 26 ortamında doğrula.
 type: project
 proje: loomen
-kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@9d03b2a61dc57ec1d0f4b6cdc252a3c447a98ac4 · test koşusu 42f14df4-bb90-4638-804f-04ffe9faba96 (Excalibur)
+kaynak: kart LOM-122 · dal fix/LOM-122 · Loomen@9d03b2a61dc57ec1d0f4b6cdc252a3c447a98ac4 · test koşusu a7604b61-1a88-47e6-90a0-d32bb1567b52 (Excalibur)
 guven: dogrulandi
 durum: test_gecti
 dogrulama_tarihi: 2027-01-01
@@ -42,7 +42,7 @@ Testler geçti.
 
 - Dal: `fix/LOM-122`
 - Commit: `Loomen@9d03b2a61dc57ec1d0f4b6cdc252a3c447a98ac4`
-- Test koşusu: `42f14df4-bb90-4638-804f-04ffe9faba96` (Excalibur)
+- Test koşusu: `a7604b61-1a88-47e6-90a0-d32bb1567b52` (Excalibur)
 
 ## Durum
 
